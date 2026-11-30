@@ -998,16 +998,33 @@ input:focus-visible {
     height: var(--peek-h);
     flex-shrink: 0;
     padding: 0 var(--gutter);
+    position: relative;
     background: var(--black);
     color: var(--white);
     font-variant-numeric: tabular-nums;
     text-align: left;
+    /* 위로 밀어 올리기(app.js)를 페이지 스크롤이 가로채지 않게 */
+    touch-action: none;
+}
+
+/* 끌어올리는 손잡이 — 아래에서 올라오는 시트의 공통 표시. 바 위쪽 가운데의 짧은 막대 */
+.peek::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, .45);
 }
 
 /* 검정 바 위 라벨 — 종이용 --grey는 검정 위에서 3.7:1이라 옅은 회색(9.4:1)을 쓴다 */
 .peek-k {
     font-size: var(--fs-ui);
     text-transform: uppercase;
+    white-space: nowrap;
     color: var(--grey-off);
 }
 
@@ -1019,20 +1036,38 @@ input:focus-visible {
     margin-left: auto;
 }
 
-/* 링크형 밑줄 — 안내의 '복사'와 같은 방식 */
+/* 누르는 곳 — 검정 바 위의 흰 버튼. 밑줄 글씨만으로는 누르는 곳인지 잘 보이지 않았다 */
 .peek-cue {
+    flex-shrink: 0;
+    padding: 6px 10px;
     font-size: var(--fs-ui);
+    font-weight: var(--w);
+    line-height: var(--u);
     text-transform: uppercase;
-    text-decoration: underline;
-    text-underline-offset: 3px;
     white-space: nowrap;
+    background: var(--white);
+    color: var(--black);
 }
 
 /* 누르면 견적서가 올라온다는 표시. 펼쳐져 있으면 아래 화살표 */
 .peek-cue::after {
     content: "↑";
     display: inline-block;
-    margin-left: 4px;
+    margin-left: 5px;
+}
+
+/* 처음 보는 사람에게 — 페이지를 연 뒤 한 번 살짝 들썩여 아래의 견적서 종이를 내보인다 (app.js nudgeDock).
+   transform 은 열고 닫는 위치가 쓰고 있어 따로 움직이는 translate 로 얹는다 */
+@keyframes dock-nudge {
+    0%, 100% { translate: 0 0; }
+    22% { translate: 0 -16px; }
+    44% { translate: 0 0; }
+    62% { translate: 0 -7px; }
+    80% { translate: 0 0; }
+}
+
+.dock.nudge {
+    animation: dock-nudge 1.2s var(--ease);
 }
 
 .dock.open .peek-cue::after {
@@ -1347,6 +1382,20 @@ input:focus-visible {
 
 /* 375px보다 좁은 폰 — 헤더 메뉴가 화면 밖으로 밀리지 않게 로고·간격을 줄이고 언어는 한 글자쌍만 */
 @media (max-width: 374px) {
+    /* 하단 바: 금액과 '견적서 보기' 버튼만 남긴다 — '합계' 라벨까지 두면 큰 금액에서 버튼이 화면 밖으로 밀린다 */
+    .peek-k {
+        display: none;
+    }
+
+    .peek-v {
+        margin-left: 0;
+    }
+
+    .peek-cue {
+        margin-left: auto;
+        padding: 6px 8px;
+    }
+
     .mh-in {
         gap: var(--sp-s);
     }
@@ -1542,6 +1591,10 @@ input:focus-visible {
     *::before,
     *::after {
         transition: none !important;
+    }
+
+    .dock.nudge {
+        animation: none;
     }
 }
 

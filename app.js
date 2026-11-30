@@ -26,7 +26,7 @@ const I18N = {
         vat: 'VAT 별도', vat_s: 'VAT 별도',
         rc_foot: '모든 금액은 부가세(VAT 10%) 별도입니다.<br>본 견적은 참고용이며 실제 요금과 다를 수 있습니다.<br>정확한 금액은 지점에 문의하세요.',
         chat: '채널톡 문의', chat_close: '채널톡 닫기',
-        peek_cue: '견적서', peek_why: '사유', peek_close: '닫기', na: '산출 불가',
+        peek_cue: '견적서 보기', peek_why: '사유 보기', peek_close: '닫기', na: '산출 불가',
         rc_title: '견적서', rc_copy: '견적 복사',
         // 가견적서
         doc_open: '가견적서 만들기', doc_title: 'Estimate', doc_sub: n => `${n} 가견적서`, doc_base: (s, p) => `${s} ${p} 대관`, doc_qty: '수량 × 단가', doc_spec: '대관 내용', doc_print: '인쇄', doc_pdf: 'PDF 미리보기', doc_making: 'PDF 만드는 중…',
@@ -1113,7 +1113,7 @@ function setView(view) {
 // ─── 이벤트 ─────────────────────────────────────────────
 document.addEventListener('click', e => {
     // 견적서 열고 닫기 (모바일)
-    if (e.target.closest('#peek')) { toggleDock(); return; }
+    if (e.target.closest('#peek')) { if (!peekSwiped) toggleDock(); return; }
     if (e.target.id === 'dock-scrim') { toggleDock(false); return; }
 
     if (e.target.closest('#doc-open')) { toggleDoc(true); return; }
@@ -1279,6 +1279,42 @@ function toggleDock(force) {
     els.dockScrim.classList.toggle('on', open);
     els.peek.setAttribute('aria-expanded', String(open));
     syncPeekCue();
+    if (open) {
+        els.dock.classList.remove('nudge');
+        try { localStorage.setItem('dockSeen', '1'); } catch (e) { /* 사생활 보호 모드 등 */ }
+    }
+}
+
+// 하단 바를 위로 밀면 열리고, 열린 바를 아래로 밀면 닫힌다 (누르기와 같은 결과).
+// 민 뒤에 따라오는 click 은 한 번 무시한다 — 그러지 않으면 열자마자 다시 닫힌다
+let peekY = null, peekSwiped = false;
+els.peek.addEventListener('touchstart', e => { peekY = e.touches[0].clientY; peekSwiped = false; }, { passive: true });
+els.peek.addEventListener('touchmove', e => {
+    if (peekY === null) return;
+    const dy = e.touches[0].clientY - peekY;
+    const open = els.dock.classList.contains('open');
+    if ((!open && dy < -20) || (open && dy > 20)) {
+        toggleDock(!open);
+        peekSwiped = true;
+        peekY = null;
+    }
+}, { passive: true });
+els.peek.addEventListener('touchend', () => {
+    peekY = null;
+    if (peekSwiped) setTimeout(() => { peekSwiped = false; }, 400);
+}, { passive: true });
+
+// 하단 바를 처음 보는 사람에게 올라온다는 걸 알린다 — 페이지를 연 뒤 한 번 살짝 들썩인다.
+// 한 번이라도 견적서를 열어 본 기기에서는 하지 않는다. 넓은 화면(견적서가 옆에 늘 보임)과 안내 화면은 제외
+function nudgeDock() {
+    let seen = false;
+    try { seen = localStorage.getItem('dockSeen') === '1'; } catch (e) { /* 무시 */ }
+    if (seen || !matchMedia('(max-width: 899px)').matches) return;
+    setTimeout(() => {
+        if (els.dock.hidden || els.dock.classList.contains('open')) return;
+        els.dock.classList.add('nudge');
+        els.dock.addEventListener('animationend', () => els.dock.classList.remove('nudge'), { once: true });
+    }, 1200);
 }
 
 // ─── 초기화 ─────────────────────────────────────────────
@@ -1306,6 +1342,7 @@ if (slugStudio) {
 } else if (location.hash === '#sheet') {
     setView('sheet');
 }
+nudgeDock();
 
 // ─── 채널톡 ─────────────────────────────────────────────
 // 메인 사이트(plusjun.com)와 같은 채널로 연결한다. 채널톡 기본 버튼은 휴대폰에서
