@@ -15,7 +15,8 @@ const I18N = {
         info_title: 'Information', info_pdf: '기본 안내 (PDF)', info_fee: '요금표 보기',
         info_g1: n => `${n} 오시는 길 · 주차`, info_g2: '전력 · 발전차 안내',
         info_h: { address: '주소', access: '찾아오시는 길', parking: '주차 가능 대수', paid: '유료 주차장', generator: '발전차', power: '전력' },
-        info_power: (t, u, approx) => `총 전력 ${t}kW` + (u ? ` / 가용 전력 ${approx ? '약 ' : ''}${u}kW` : ''),
+        info_pw: { total: '총 전력', usable: '가용 전력', approx: '약' },
+        info_pk_cols: ['주차장', '거리', '주소', '운영 · 요금'],
         info_paid_note: '', copy: '복사', copied: '복사됨',
         note_part: '가구 촬영 혹은 차량 내부 진입 시 별도 금액 협의',
         type_photo: '사진', type_video: '영상',
@@ -84,7 +85,8 @@ const I18N = {
         info_title: 'Information', info_pdf: 'Main Information (PDF)', info_fee: 'View rates',
         info_g1: n => `${n} — directions & parking`, info_g2: 'Power & generator truck',
         info_h: { address: 'Address', access: 'Getting here', parking: 'Parking', paid: 'Paid parking nearby', generator: 'Generator truck', power: 'Power' },
-        info_power: (t, u, approx) => `Total ${t}kW` + (u ? ` / usable ${approx ? 'approx. ' : ''}${u}kW` : ''),
+        info_pw: { total: 'Total power', usable: 'Usable power', approx: 'approx.' },
+        info_pk_cols: ['Car park', 'Distance', 'Address', 'Hours · rate'],
         info_paid_note: '*Names and addresses are kept in Korean so you can paste them into a map app.', copy: 'Copy', copied: 'Copied',
         note_part: 'Furniture shoots or vehicle access are priced separately',
         type_photo: 'Photo', type_video: 'Video',
@@ -878,7 +880,7 @@ function section(n, label, tag, body) {
 // 화면 제목 — 'HANNAM RENTAL FEE'를 지점 이름과 나머지 두 덩이로 나눈다.
 // 넓은 화면에서는 한 줄, 좁은 화면에서는 두 줄로 크게 쌓인다 (CSS)
 function titleHtml(title) {
-    const m = String(title).match(/^(.*?)\s+(RENTAL FEE|INFORMATION)$/);
+    const m = String(title).match(/^(.*?)\s+(RENTAL FEE|GUIDE)$/);
     return m ? `<span>${esc(m[1])}</span> <span>${m[2]}</span>` : esc(title);
 }
 
@@ -1004,36 +1006,68 @@ function applySheetCell(td) {
 // 안내 — info.js 의 지점별 안내문을 구역으로 그린다
 // ═══════════════════════════════════════════════════════
 function renderInfo() {
-    // 기존 홈페이지의 지점 안내(Guide) 시트를 따른다:
-    // 작은 제목 + 굵은 선, 묶음 제목, 그 아래 검정 라벨 · 회색 본문이 연회색 실선으로 나뉘는 한 단 목록.
+    // 요금표와 같은 짜임(큰 제목 · 번호 붙은 구역) 안에 항목을 연회색 실선으로 나눈다.
+    // 넓은 화면은 항목 이름 | 내용 두 칸. 주소는 크게, 주차 대수 · 전력은 큰 숫자, 유료 주차장은 표,
+    // 지점마다 반복되는 당부는 회색 주석으로 물린다.
     const info = LAYER_INFO[state.studio];
     const L = state.lang, H = t('info_h');
     els.vStudioInfo.textContent = studioName(state.studio);
 
     const copyBtn = text => `<button class="copy" data-copy="${esc(text)}">${t('copy')}</button>`;
-    const lines = arr => arr.map(l => `<p>${esc(l)}</p>`).join('');
     const item = (key, body) =>
         `<div class="gd-item" data-k="${key}"><h4>${H[key]}</h4><div class="gd-b">${body}</div></div>`;
 
-    const [addrKo, addrEn] = info.address;
-    const address = (L === 'en' ? [addrEn, addrKo] : [addrKo, addrEn])
-        .map(a => `<p><span>${esc(a)}</span>${copyBtn(a)}</p>`).join('');
+    // 본문과 주석 나누기 — 여러 지점에 같이 붙는 당부(INFO_FINE)와 괄호 보충은 회색 주석으로 맨 아래에,
+    // 나머지는 지점마다 다른 정보라 검정 본문으로. 본문 앞의 * · ** 는 원본 인쇄물의 관례라 화면에서는 뗀다
+    const fine = new Set(Object.values(INFO_FINE).map(f => f[L]));
+    const isFine = l => fine.has(l) || l.startsWith('(');
+    const fineBlock = arr => arr.length ? `<div class="gd-fine">${arr.map(l => `<p>${esc(l)}</p>`).join('')}</div>` : '';
+    const prose = arr => arr.map(l => `<p>${esc(l.replace(/^\*+\s*/, ''))}</p>`).join('');
+    // 큰 숫자 칸 — 이름(작게) 위에 값(크게)
+    const stats = arr => arr.length ? `<div class="gd-stats">${arr.map(([k, v]) =>
+        `<div class="gd-stat"><span>${esc(k)}</span><b>${v}</b></div>`).join('')}</div>` : '';
+    const lines = (arr, statRe) => {
+        const main = arr.filter(l => !isFine(l));
+        // '1F + 2F : 2대' 처럼 짧은 '구분 : 대수' 줄은 큰 숫자 칸으로 뽑는다
+        const st = statRe ? main.map(l => l.match(statRe)).filter(Boolean) : [];
+        const rest = statRe ? main.filter(l => !statRe.test(l)) : main;
+        return stats(st.map(m => [m[1], esc(m[2])])) + prose(rest) + fineBlock(arr.filter(isFine));
+    };
 
-    // 유료 주차장: 데스크톱은 한 줄, 모바일은 이름 / 주소+복사 / 비고 세 줄로 나뉜다 (CSS)
-    const paid = info.paid.map(p => {
-        const tail = [p.dist, p.note && p.note[L]].filter(Boolean).map(esc).join(' / ');
-        // 복사 버튼은 모바일에서 주소 줄 끝에, 데스크톱에서는 전체 줄 끝에 온다 (CSS 로 자리를 바꾼다)
-        return `<p class="pk"><span class="pk-n">${esc(p.name)}</span><span class="pk-s"> : </span><span class="pk-a">${esc(p.addr)}<span class="pk-c">${copyBtn(p.addr)}</span></span>${tail ? `<span class="pk-s"> / </span><span class="pk-t">${tail}</span>` : ''}<span class="pk-c2">${copyBtn(p.addr)}</span></p>`;
-    }).join('') + (t('info_paid_note') ? `<p>${t('info_paid_note')}</p>` : '');
+    // 주소 — 지금 언어의 주소를 크게, 다른 언어는 그 아래 작게. 둘 다 복사할 수 있다
+    const [addrKo, addrEn] = info.address;
+    const [a1, a2] = L === 'en' ? [addrEn, addrKo] : [addrKo, addrEn];
+    const address = `<p class="gd-addr"><span>${esc(a1)}</span>${copyBtn(a1)}</p>`
+        + `<p class="gd-addr2"><span>${esc(a2)}</span>${copyBtn(a2)}</p>`;
+
+    // 유료 주차장 — 넓은 화면은 표(이름 · 거리 · 주소 · 운영/요금), 휴대폰은 주차장마다 한 덩이 (CSS)
+    const hasNote = info.paid.some(p => p.note);
+    const cols = t('info_pk_cols');
+    const paid = `<table class="gd-pk${hasNote ? '' : ' no-note'}"><thead><tr>${cols.slice(0, hasNote ? 4 : 3).map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>`
+        + info.paid.map(p => `<tr><td class="pk-n">${esc(p.name)}</td><td class="pk-d">${esc(p.dist)}</td>`
+            + `<td class="pk-a"><span>${esc(p.addr)}</span>${copyBtn(p.addr)}</td>`
+            + (hasNote ? `<td class="pk-t">${p.note ? esc(p.note[L]) : ''}</td>` : '') + '</tr>').join('')
+        + '</tbody></table>' + fineBlock(t('info_paid_note') ? [t('info_paid_note')] : []);
+
+    // 전력 — 총 · 가용 전력을 큰 숫자로, 파트별 배분은 그 아래 이름 · 값 목록으로
+    const pw = info.power, PW = t('info_pw');
+    const power = pw && (stats([[PW.total, `${pw.total}kW`],
+        ...(pw.usable ? [[PW.usable, `${pw.approx ? `<small>${PW.approx}</small> ` : ''}${pw.usable}kW`]] : [])])
+        + `<dl class="gd-kv">${pw.lines.map(l => {
+            const i = l.lastIndexOf(' - ');
+            return `<div><dt>${esc(l.slice(0, i))}</dt><dd>${esc(l.slice(i + 3))}</dd></div>`;
+        }).join('')}</dl>`);
 
     const g1 = item('address', address) + item('access', lines(info.access[L]))
-        + item('parking', lines(info.parking[L])) + item('paid', paid);
+        + item('parking', lines(info.parking[L], /^([^*:][^:]*?)\s*:\s*(.{1,14})$/)) + item('paid', paid);
     const g2 = item('generator', lines(info.generator[L]))
-        + (info.power ? item('power', lines([t('info_power')(info.power.total, info.power.usable, info.power.approx), ...info.power.lines])) : '');
+        + (power ? item('power', power) : '');
 
     const pdf = info.pdf ? `<a href="${info.pdf}" target="_blank" rel="noopener">${t('info_pdf')} ↗</a>` : '';
-    // 요금표와 같은 짜임: 큰 제목(HANNAM INFORMATION) + 오른쪽 링크, 그 아래 번호 붙은 구역
-    const title = LAYER_MASTER_ENGINE.studios[state.studio].sheet.title.replace(/RENTAL FEE$/, 'INFORMATION');
+    // 요금표와 같은 짜임: 큰 제목(LAYER 20 GUIDE) + 오른쪽 링크, 그 아래 번호 붙은 구역.
+    // 기존 홈페이지에서 이 시트를 Guide라 불렀다. 지점 이름은 탭(레이어 20 / Layer 20)처럼 띄어 쓴다
+    const title = LAYER_MASTER_ENGINE.studios[state.studio].sheet.title
+        .replace(/^LAYER(\d+)/, 'LAYER $1').replace(/RENTAL FEE$/, 'GUIDE');
     els.infoBody.innerHTML = `<div class="sh-head"><h2 class="sh-title">${titleHtml(title)}</h2>
         <span class="info-links">${pdf}<a href="/${STUDIO_SLUGS[state.studio]}" data-goto="sheet">${t('info_fee')} →</a></span></div>`
         + section('02', esc(t('info_g1')(studioName(state.studio))), '', `<div class="gd-list">${g1}</div>`)

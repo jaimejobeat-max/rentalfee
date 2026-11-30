@@ -5,16 +5,23 @@
  *
  * 유료 주차장의 이름·주소는 지도 검색에 그대로 쓰도록 영어 화면에서도 한국어로 둔다.
  */
-const LAYER_INFO = (() => {
-    // 여러 지점이 같이 쓰는 문장
-    const CAR = {
+// 여러 지점에 같이 붙는 당부 문구. 안내 화면은 이 문구를 회색 주석으로 물려,
+// 지점마다 다른 정보(대수·차고지 높이 등)가 먼저 보이게 한다 (app.js renderInfo)
+const INFO_FINE = {
+    car: {
         ko: '*스튜디오 내부로 차량 진입이 필요하신 경우 사전 문의 부탁드립니다.',
         en: '*Please ask in advance if a vehicle needs to enter the studio.',
-    };
-    const OVER = {
+    },
+    over: {
         ko: '*주차 가능 대수 초과 시 근처 유료 주차장을 이용해 주시기 바랍니다.',
         en: '*If you need more spaces than listed, please use a paid car park nearby.',
-    };
+    },
+};
+
+const LAYER_INFO = (() => {
+    // 여러 지점이 같이 쓰는 문장
+    const CAR = INFO_FINE.car;
+    const OVER = INFO_FINE.over;
     const GEN = {
         ko: [
             '고출력 장비 사용이 많은 경우 별도의 발전 차량 섭외가 필요하실 수 있어 진행에 참고 부탁드립니다.',
