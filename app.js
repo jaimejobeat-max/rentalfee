@@ -45,7 +45,7 @@ const I18N = {
         restrict: {
             hannam: '31명 이상은 ALL 파트만 이용 가능합니다',
             l7_abc: '20명 이상은 ABC 파트만 이용 가능합니다', l7_15: '15명 이상 해당 파트 이용 불가합니다', l7_c: '10명 초과 시 C 파트 이용 불가합니다',
-            l20: '31명 이상 3F 대관 불가합니다',
+            l20: '31명 이상은 3F 영상 촬영이 불가합니다 (사진은 가능)',
             l11: '41명 이상은 A+B / B+카페 / A+B+카페만 이용 가능합니다',
             l27: '31명 이상은 ALL 파트만 이용 가능합니다', l26: '31명 이상은 AB 파트만 이용 가능합니다',
             l41: '40명 이상은 AB / ABC 파트만 이용 가능합니다',
@@ -113,7 +113,7 @@ const I18N = {
         restrict: {
             hannam: 'Groups of 31 or more can only book ALL',
             l7_abc: 'Groups of 20 or more can only book ABC', l7_15: 'Not available for 15 or more', l7_c: 'C is not available for more than 10',
-            l20: '3F is not available for 31 or more',
+            l20: '3F is not available for video with 31 or more (photo is fine)',
             l11: 'Groups of 41 or more can only book A+B, B+CAFE or A+B+CAFE',
             l27: 'Groups of 31 or more can only book ALL', l26: 'Groups of 31 or more can only book AB',
             l41: 'Groups of 40 or more can only book AB or ABC',
@@ -169,7 +169,8 @@ const PART_RESTRICTIONS = {
         return null;
     },
     LAYER20: (p, part) => {
-        if (p >= 31 && part === '3F') return t('restrict').l20;
+        // 3F 31명 이상은 영상만 안 된다 — 사진은 요금표에 요금이 있다 (Day 500 / Half 300)
+        if (p >= 31 && part === '3F' && state.type === 'video') return t('restrict').l20;
         return null;
     },
     LAYER11: (p, part) => {
