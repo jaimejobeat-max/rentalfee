@@ -13,7 +13,10 @@ const I18N = {
         nav_calc: '견적', nav_sheet: '요금표', nav_info: '주차·안내',
         info_link: n => `${n} 주차 · 오시는 길`,
         info_title: 'Information', info_pdf: '기본 안내 (PDF)', info_fee: '요금표 보기',
-        info_g1: n => `${n} 오시는 길 · 주차`, info_g2: '전력 · 발전차 안내',
+        info_g1: '오시는 길 · 주차', info_g2: '전력 · 발전차 안내',
+        // 오른쪽 지점 카드 (넓은 화면 안내)
+        spot_meta: '지점 안내', spot_copy: '주소 복사', spot_parking: '주차 가능', spot_paid: '가까운 유료 주차장',
+        spot_stat: (k, v) => `${k} ${v}`, spot_calc: '이 지점 견적 내기',
         info_h: { address: '주소', access: '찾아오시는 길', parking: '주차 가능 대수', paid: '유료 주차장', generator: '발전차', power: '전력' },
         info_pw: { total: '총 전력', usable: '가용 전력', approx: v => `약 ${v}` },
         info_pk_cols: ['주차장', '거리', '주소', '운영 · 요금'],
@@ -83,7 +86,9 @@ const I18N = {
         nav_calc: 'Quote', nav_sheet: 'Rates', nav_info: 'Visit',   // 'Access'·'Parking'은 좁은 폰 헤더에 안 들어간다
         info_link: n => `${n} parking & directions`,
         info_title: 'Information', info_pdf: 'Main Information (PDF)', info_fee: 'View rates',
-        info_g1: n => `${n} — directions & parking`, info_g2: 'Power & generator truck',
+        info_g1: 'Directions & parking', info_g2: 'Power & generator truck',
+        spot_meta: 'Studio guide', spot_copy: 'Copy address', spot_parking: 'Parking', spot_paid: 'Nearest car park',
+        spot_stat: (k, v) => `${k}: ${v}`, spot_calc: 'Get a quote for this studio',
         info_h: { address: 'Address', access: 'Getting here', parking: 'Parking', paid: 'Paid parking nearby', generator: 'Generator truck', power: 'Power' },
         info_pw: { total: 'Total power', usable: 'Usable power', approx: v => `~${v}` },
         info_pk_cols: ['Car park', 'Distance', 'Address', 'Hours · rate'],
@@ -257,6 +262,7 @@ const els = {
     optsStudioSheet: document.getElementById('opts-studio-sheet'),
     info: document.getElementById('info-view'),
     infoBody: document.getElementById('info-body'),
+    spot: document.getElementById('spot'),
     vStudioInfo: document.getElementById('v-studio-info'),
     optsStudioInfo: document.getElementById('opts-studio-info'),
     workbench: document.querySelector('.workbench'),
@@ -1007,8 +1013,8 @@ function applySheetCell(td) {
 // ═══════════════════════════════════════════════════════
 function renderInfo() {
     // 요금표와 같은 짜임(큰 제목 · 번호 붙은 구역) 안에 항목을 연회색 실선으로 나눈다.
-    // 넓은 화면은 항목 이름 | 내용 두 칸. 주소는 크게, 주차 대수 · 전력은 큰 숫자, 유료 주차장은 표,
-    // 지점마다 반복되는 당부는 회색 주석으로 물린다.
+    // 항목은 계산기 행처럼 이름 위 · 내용 아래. 주소는 크게, 주차 대수 · 전력은 큰 숫자, 유료 주차장은 표,
+    // 지점마다 반복되는 당부는 회색 주석으로 물린다. 넓은 화면에서는 오른쪽에 지점 카드(renderSpot)를 둔다.
     const info = LAYER_INFO[state.studio];
     const L = state.lang, H = t('info_h');
     els.vStudioInfo.textContent = studioName(state.studio);
@@ -1061,7 +1067,7 @@ function renderInfo() {
         }).join('')}</dl>`);
 
     const g1 = item('address', address) + item('access', lines(info.access[L]))
-        + item('parking', lines(info.parking[L], /^([^*:][^:]*?)\s*:\s*(.{1,14})$/)) + item('paid', paid);
+        + item('parking', lines(info.parking[L], PARK_STAT)) + item('paid', paid);
     const g2 = item('generator', lines(info.generator[L]))
         + (power ? item('power', power) : '');
 
@@ -1071,8 +1077,47 @@ function renderInfo() {
     const title = LAYER_MASTER_ENGINE.studios[state.studio].sheet.title.replace(/RENTAL FEE$/, 'GUIDE');
     els.infoBody.innerHTML = `<div class="sh-head"><h2 class="sh-title">${titleHtml(title)}</h2>
         <span class="info-links">${pdf}<a href="/${STUDIO_SLUGS[state.studio]}" data-goto="sheet">${t('info_fee')} →</a></span></div>`
-        + section('02', esc(t('info_g1')(studioName(state.studio))), '', `<div class="gd-list">${g1}</div>`)
+        + section('02', esc(t('info_g1')), '', `<div class="gd-list">${g1}</div>`)
         + section('03', esc(t('info_g2')), '', `<div class="gd-list">${g2}</div>`);
+    renderSpot(info, addrHtml);
+}
+
+// 주차 줄 가운데 '1F + 2F : 2대' 처럼 짧은 '구분 : 대수' 줄
+const PARK_STAT = /^([^*:][^:]*?)\s*:\s*(.{1,14})$/;
+
+// 오른쪽 지점 카드 — 계산기 · 요금표의 견적서 자리에 같은 흰 종이로 둔다. 세 화면의 뼈대를 맞추고,
+// 스크롤해도 따라오는 카드에 자주 찾는 것(주소 복사 · 주차 · 가까운 유료 주차장 · 전력 · PDF)을 모은다
+function renderSpot(info, addrHtml) {
+    const L = state.lang, PW = t('info_pw');
+    const [addrKo, addrEn] = info.address;
+    const [a1, a2] = L === 'en' ? [addrEn, addrKo] : [addrKo, addrEn];
+    const rows = [];
+    const stat = info.parking[L].map(l => l.match(PARK_STAT)).find(Boolean);
+    if (stat) rows.push([t('spot_parking'), esc(t('spot_stat')(stat[1], stat[2]))]);
+    const near = info.paid.reduce((a, p) => parseInt(p.dist, 10) < parseInt(a.dist, 10) ? p : a);
+    rows.push([t('spot_paid'), `${esc(near.name)} <i>${esc(near.dist)}</i>`]);
+    const pw = info.power;
+    if (pw) rows.push(pw.usable
+        ? [PW.usable, pw.approx ? PW.approx(`${pw.usable}kW`) : `${pw.usable}kW`]
+        : [PW.total, `${pw.total}kW`]);
+
+    const slug = STUDIO_SLUGS[state.studio];
+    const fee = `<a href="/${slug}" data-goto="sheet">${t('info_fee')} →</a>`;
+    const calc = `<a href="/${L === 'en' ? '?lang=en' : ''}" data-goto="calc">${t('spot_calc')} →</a>`;
+    // 큰 검정 버튼은 PDF(가견적서 만들기와 같은 자리). PDF가 없는 지점(홍대)은 요금표가 그 자리에 온다
+    const btn = info.pdf
+        ? `<a class="rc-doc" href="${info.pdf}" target="_blank" rel="noopener">${t('info_pdf')} ↗</a>`
+        : `<a class="rc-doc" href="/${slug}" data-goto="sheet">${t('info_fee')} →</a>`;
+
+    els.spot.innerHTML = `<div class="rc-head"><div class="rc-title">${esc(studioName(state.studio))}</div>`
+        + `<button class="copy" data-copy="${esc(a1)}" data-i18n="spot_copy">${t('spot_copy')}</button></div>`
+        + `<div class="rc-meta">LAYER STUDIOS · ${t('spot_meta')}</div>`
+        + `<p class="spot-addr">${addrHtml(a1)}</p><p class="spot-addr2">${addrHtml(a2)}</p>`
+        + '<div class="rc-rule"></div>'
+        + rows.map(([k, v]) => li(k, v)).join('')
+        + btn
+        + `<p class="spot-links">${info.pdf ? fee : ''}${calc}</p>`
+        + `<p class="rc-foot">${t('n_contact')}</p>`;
 }
 
 // ─── 주소 ───────────────────────────────────────────────
@@ -1097,9 +1142,10 @@ function setView(view) {
     els.controls.hidden = view !== 'calc';
     els.sheet.hidden = !sheet;
     els.info.hidden = !info;
-    // 안내 화면에는 견적서가 필요 없다 — 숨기고 본문이 폭을 다 쓴다
+    // 안내 화면에는 견적서 대신 같은 자리에 지점 카드를 둔다 (넓은 화면에서만 보인다 — CSS)
     els.workbench.classList.toggle('is-info', info);
     els.dock.hidden = info;
+    els.spot.hidden = !info;
     if (info) toggleDock(false);
     document.querySelectorAll('.mh-nav button[data-view]').forEach(b => {
         const on = b.dataset.view === view;
