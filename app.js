@@ -15,7 +15,7 @@ const I18N = {
         info_title: 'Information', info_pdf: '기본 안내 (PDF)', info_fee: '요금표 보기',
         info_g1: n => `${n} 오시는 길 · 주차`, info_g2: '전력 · 발전차 안내',
         info_h: { address: '주소', access: '찾아오시는 길', parking: '주차 가능 대수', paid: '유료 주차장', generator: '발전차', power: '전력' },
-        info_pw: { total: '총 전력', usable: '가용 전력', approx: '약' },
+        info_pw: { total: '총 전력', usable: '가용 전력', approx: v => `약 ${v}` },
         info_pk_cols: ['주차장', '거리', '주소', '운영 · 요금'],
         info_paid_note: '', copy: '복사', copied: '복사됨',
         note_part: '가구 촬영 혹은 차량 내부 진입 시 별도 금액 협의',
@@ -85,7 +85,7 @@ const I18N = {
         info_title: 'Information', info_pdf: 'Main Information (PDF)', info_fee: 'View rates',
         info_g1: n => `${n} — directions & parking`, info_g2: 'Power & generator truck',
         info_h: { address: 'Address', access: 'Getting here', parking: 'Parking', paid: 'Paid parking nearby', generator: 'Generator truck', power: 'Power' },
-        info_pw: { total: 'Total power', usable: 'Usable power', approx: 'approx.' },
+        info_pw: { total: 'Total power', usable: 'Usable power', approx: v => `~${v}` },
         info_pk_cols: ['Car park', 'Distance', 'Address', 'Hours · rate'],
         info_paid_note: '*Names and addresses are kept in Korean so you can paste them into a map app.', copy: 'Copy', copied: 'Copied',
         note_part: 'Furniture shoots or vehicle access are priced separately',
@@ -1037,8 +1037,10 @@ function renderInfo() {
     // 주소 — 지금 언어의 주소를 크게, 다른 언어는 그 아래 작게. 둘 다 복사할 수 있다
     const [addrKo, addrEn] = info.address;
     const [a1, a2] = L === 'en' ? [addrEn, addrKo] : [addrKo, addrEn];
-    const address = `<p class="gd-addr"><span>${esc(a1)}</span>${copyBtn(a1)}</p>`
-        + `<p class="gd-addr2"><span>${esc(a2)}</span>${copyBtn(a2)}</p>`;
+    // 끝의 괄호(도로명 주소)는 한 덩이로 묶어 줄이 바뀌어도 괄호 안에서 갈라지지 않게 한다
+    const addrHtml = a => esc(a).replace(/ (\([^()]*\))$/, ' <span class="nb">$1</span>');
+    const address = `<p class="gd-addr"><span>${addrHtml(a1)}</span>${copyBtn(a1)}</p>`
+        + `<p class="gd-addr2"><span>${addrHtml(a2)}</span>${copyBtn(a2)}</p>`;
 
     // 유료 주차장 — 넓은 화면은 표(이름 · 거리 · 주소 · 운영/요금), 휴대폰은 주차장마다 한 덩이 (CSS)
     const hasNote = info.paid.some(p => p.note);
@@ -1052,7 +1054,7 @@ function renderInfo() {
     // 전력 — 총 · 가용 전력을 큰 숫자로, 파트별 배분은 그 아래 이름 · 값 목록으로
     const pw = info.power, PW = t('info_pw');
     const power = pw && (stats([[PW.total, `${pw.total}kW`],
-        ...(pw.usable ? [[PW.usable, `${pw.approx ? `<small>${PW.approx}</small> ` : ''}${pw.usable}kW`]] : [])])
+        ...(pw.usable ? [[PW.usable, pw.approx ? PW.approx(`${pw.usable}kW`) : `${pw.usable}kW`]] : [])])
         + `<dl class="gd-kv">${pw.lines.map(l => {
             const i = l.lastIndexOf(' - ');
             return `<div><dt>${esc(l.slice(0, i))}</dt><dd>${esc(l.slice(i + 3))}</dd></div>`;

@@ -770,13 +770,16 @@ input:focus-visible {
     padding-bottom: calc(var(--u) * 2);
 }
 
-/* 항목 — 이름(묶음 제목 크기) 아래 내용, 항목 사이는 연회색 실선.
-   넓은 화면(900px~)에서는 이름을 왼쪽 칸, 내용을 오른쪽 칸에 둔다 */
+/* 항목 — 이름 아래(넓은 화면은 왼쪽 칸) 내용, 항목 사이는 연회색 실선.
+   글씨: 사이트 단계(13 · 16 · 21 · 28)에 안내 본문(--fs-info) 하나만 더한다.
+   자간은 크기를 따른다 — 13px 0 · 15–16px -0.01em · 21px -0.02em · 28px -0.03em (계산기와 같은 규칙).
+   줄 높이는 줄 단위(--u)의 배수, 간격은 --sp-* 단계만 쓴다 */
 .gd-item {
-    padding: 22px 0;
+    padding: var(--sp-l) 0;
     border-bottom: 1px solid var(--line);
     font-size: var(--fs-info);
-    line-height: 1.6;
+    line-height: calc(var(--u) * 1.25);
+    letter-spacing: -0.01em;
     word-break: keep-all;
 }
 
@@ -790,10 +793,10 @@ input:focus-visible {
 }
 
 .gd-item h4 {
-    margin-bottom: 10px;
+    margin-bottom: var(--sp-s);
     font-size: var(--fs-sub);
+    line-height: calc(var(--u) * 1.25);
     font-weight: var(--w);
-    letter-spacing: -0.01em;
     color: var(--black);
 }
 
@@ -802,15 +805,23 @@ input:focus-visible {
     color: var(--black);
 }
 
+/* 본문 한 줄은 정보 하나 — 줄 사이를 조금 띄워 따로 읽히게 하고,
+   긴 문장은 읽기 좋은 폭(한 줄 40자 안팎)에서 끊는다. 표는 이 폭과 상관없이 칸 끝까지 쓴다 */
+.gd-b > p {
+    max-width: 40em;
+}
+
 .gd-b > p + p {
-    margin-top: 6px;
+    margin-top: var(--sp-xs);
 }
 
 /* 주석 — 여러 지점에 같이 붙는 당부와 괄호 보충. 요금표 주석처럼 작은 회색으로 본문 아래에 */
 .gd-fine {
-    margin-top: 12px;
+    max-width: 46em;
+    margin-top: var(--sp-s);
     font-size: var(--fs-ui);
     line-height: var(--u);
+    letter-spacing: 0;
     color: var(--grey);
 }
 
@@ -822,23 +833,29 @@ input:focus-visible {
 .gd-addr {
     font-size: var(--fs-nav);
     font-weight: var(--w-mid);
-    line-height: 1.35;
-    letter-spacing: -0.01em;
+    line-height: calc(var(--u) * 1.5);
+    letter-spacing: -0.02em;
+}
+
+/* 괄호 속 도로명 주소는 한 덩이 — 줄이 바뀌어도 '(원효로 / 236)'처럼 갈라지지 않게 */
+.gd-addr .nb,
+.gd-addr2 .nb {
+    white-space: nowrap;
 }
 
 .gd-addr2 {
-    margin-top: 6px;
     font-size: var(--fs-ui);
     line-height: var(--u);
+    letter-spacing: 0;
     color: var(--grey);
 }
 
-/* 큰 숫자 칸 — 주차 대수 · 전력. 이름은 작은 회색, 값은 견적서의 선택값 크기 */
+/* 큰 숫자 칸 — 주차 대수 · 전력. 값은 계산기 행 머리의 선택값과 같은 글씨(28px · 600 · -0.03em) */
 .gd-stats {
     display: flex;
     flex-wrap: wrap;
-    gap: 14px 44px;
-    margin-bottom: 14px;
+    gap: var(--sp-m) var(--sp-xl);
+    margin-bottom: var(--sp-m);
 }
 
 .gd-stats:last-child {
@@ -847,39 +864,35 @@ input:focus-visible {
 
 .gd-stat span {
     display: block;
+    margin-bottom: var(--sp-xs);
     font-size: var(--fs-ui);
     line-height: var(--u);
+    letter-spacing: 0;
     color: var(--grey);
 }
 
 .gd-stat b {
     display: block;
     font-size: var(--fs-value);
-    font-weight: var(--w-mid);
-    line-height: 1.2;
-    letter-spacing: -0.02em;
+    font-weight: var(--w);
+    line-height: 1;
+    letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
 }
 
-.gd-stat b small {
-    margin-right: 2px;
-    font-size: var(--fs-ui);
-    font-weight: 400;
-    letter-spacing: 0;
-    color: var(--grey);
-}
-
-/* 유료 주차장 — 요금표처럼 회색 머리 + 검정 줄, 줄 사이는 연회색 실선 */
+/* 유료 주차장 — 요금표처럼 회색 머리 + 검정 줄, 줄 사이는 연회색 실선. 칸 끝까지 써서
+   표의 선이 항목 사이 실선과 같은 자리에서 끝난다 */
 .gd-pk {
     width: 100%;
     border-collapse: collapse;
 }
 
 .gd-pk th {
-    padding: 0 20px 8px 0;
+    padding: 0 var(--sp-l) var(--sp-xs) 0;
     font-size: var(--fs-ui);
     line-height: var(--u);
     font-weight: 400;
+    letter-spacing: 0;
     text-align: left;
     white-space: nowrap;
     color: var(--grey);
@@ -887,7 +900,7 @@ input:focus-visible {
 }
 
 .gd-pk td {
-    padding: 11px 20px 11px 0;
+    padding: var(--sp-s) var(--sp-l) var(--sp-s) 0;
     vertical-align: baseline;
     border-bottom: 1px solid var(--line);
 }
@@ -903,7 +916,6 @@ input:focus-visible {
 }
 
 .gd-pk .pk-n {
-    width: 30%;
     font-weight: var(--w);
 }
 
@@ -911,33 +923,39 @@ input:focus-visible {
 .gd-pk th:nth-child(2),
 .gd-pk .pk-d {
     width: 1%;
-    padding-right: 28px;
     text-align: right;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
 
+/* 주소와 '복사'는 한 줄 — 표가 좁아져도 '복사'만 아래로 떨어지지 않게 */
+.gd-pk .pk-a {
+    white-space: nowrap;
+}
+
 .gd-pk .pk-t {
     font-size: var(--fs-ui);
+    line-height: var(--u);
+    letter-spacing: 0;
     color: var(--grey);
 }
 
 .gd-pk + .gd-fine {
-    margin-top: 14px;
+    margin-top: var(--sp-m);
 }
 
-/* 전력 배분 — 이름 · 값 목록 */
+/* 전력 배분 — 이름 · 값 목록. 줄 높이와 줄 사이 실선은 유료 주차장 표와 같다 */
 .gd-kv {
-    max-width: 360px;
-    margin-top: 16px;
+    max-width: 400px;
+    margin-top: var(--sp-l);
     border-bottom: 1px solid var(--line);
 }
 
 .gd-kv div {
     display: flex;
     justify-content: space-between;
-    gap: 16px;
-    padding: 7px 0;
+    gap: var(--sp-m);
+    padding: var(--sp-s) 0;
     border-top: 1px solid var(--line);
 }
 
@@ -950,6 +968,7 @@ input:focus-visible {
 .copy {
     margin-left: 2px;
     font-size: var(--fs-ui);
+    letter-spacing: 0;
     color: var(--black);
     white-space: nowrap;
     text-decoration: underline;
@@ -1346,8 +1365,8 @@ input:focus-visible {
     .gd-pk tr {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
-        gap: 2px 12px;
-        padding: 12px 0;
+        column-gap: var(--sp-s);
+        padding: var(--sp-s) 0;
         border-bottom: 1px solid var(--line);
     }
 
@@ -1486,22 +1505,17 @@ input:focus-visible {
         grid-template-columns: 1fr;
     }
 
-    /* 넓은 화면: 항목 이름은 왼쪽 칸, 내용은 오른쪽 칸. 이름과 내용의 첫 줄 글자 바닥을 맞춘다 */
+    /* 넓은 화면: 항목 이름 | 내용을 1 : 3 으로. 이름과 내용의 첫 줄 글자 바닥을 맞춘다 */
     .gd-item {
         display: grid;
-        grid-template-columns: 200px minmax(0, 1fr);
+        grid-template-columns: minmax(140px, 1fr) minmax(0, 3fr);
         align-items: baseline;
-        column-gap: 40px;
-        padding: 28px 0;
+        column-gap: var(--sp-2xl);
+        padding: var(--sp-xl) 0;
     }
 
     .gd-item h4 {
         margin-bottom: 0;
-    }
-
-    /* 본문 줄이 끝까지 늘어지지 않게 읽기 좋은 폭에서 끊는다 */
-    .gd-b {
-        max-width: 920px;
     }
 
     /* 손잡이·시트 동작을 전부 해제하고 정보 블록으로 되돌린다 */
