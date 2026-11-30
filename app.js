@@ -1028,7 +1028,10 @@ function renderInfo() {
     const fine = new Set(Object.values(INFO_FINE).map(f => f[L]));
     const isFine = l => fine.has(l) || l.startsWith('(');
     const fineBlock = arr => arr.length ? `<div class="gd-fine">${arr.map(l => `<p>${esc(l)}</p>`).join('')}</div>` : '';
-    const prose = arr => arr.map(l => `<p>${esc(l.replace(/^\*+\s*/, ''))}</p>`).join('');
+    // 끝의 괄호(도로명 주소 · '(단 금, 토요일은 불가)' 같은 보충)는 한 덩이로 묶어,
+    // 줄이 바뀌어도 괄호 안에서 갈라지지 않게 한다
+    const addrHtml = a => esc(a).replace(/ (\([^()]*\))$/, ' <span class="nb">$1</span>');
+    const prose = arr => arr.map(l => `<p>${addrHtml(l.replace(/^\*+\s*/, ''))}</p>`).join('');
     // 큰 숫자 칸 — 이름(작게) 위에 값(크게)
     const stats = arr => arr.length ? `<div class="gd-stats">${arr.map(([k, v]) =>
         `<div class="gd-stat"><span>${esc(k)}</span><b>${v}</b></div>`).join('')}</div>` : '';
@@ -1043,8 +1046,6 @@ function renderInfo() {
     // 주소 — 지금 언어의 주소를 크게, 다른 언어는 그 아래 작게. 둘 다 복사할 수 있다
     const [addrKo, addrEn] = info.address;
     const [a1, a2] = L === 'en' ? [addrEn, addrKo] : [addrKo, addrEn];
-    // 끝의 괄호(도로명 주소)는 한 덩이로 묶어 줄이 바뀌어도 괄호 안에서 갈라지지 않게 한다
-    const addrHtml = a => esc(a).replace(/ (\([^()]*\))$/, ' <span class="nb">$1</span>');
     const address = `<p class="gd-addr"><span>${addrHtml(a1)}</span>${copyBtn(a1)}</p>`
         + `<p class="gd-addr2"><span>${addrHtml(a2)}</span>${copyBtn(a2)}</p>`;
 
@@ -1095,7 +1096,7 @@ function renderSpot(info, addrHtml) {
     const stat = info.parking[L].map(l => l.match(PARK_STAT)).find(Boolean);
     if (stat) rows.push([t('spot_parking'), esc(t('spot_stat')(stat[1], stat[2]))]);
     const near = info.paid.reduce((a, p) => parseInt(p.dist, 10) < parseInt(a.dist, 10) ? p : a);
-    rows.push([t('spot_paid'), `${esc(near.name)} <i>${esc(near.dist)}</i>`]);
+    rows.push([t('spot_paid'), `${esc(near.name)}&nbsp;<i>${esc(near.dist)}</i>`]);
     const pw = info.power;
     if (pw) rows.push(pw.usable
         ? [PW.usable, pw.approx ? PW.approx(`${pw.usable}kW`) : `${pw.usable}kW`]
@@ -1109,9 +1110,11 @@ function renderSpot(info, addrHtml) {
         ? `<a class="rc-doc" href="${info.pdf}" target="_blank" rel="noopener">${t('info_pdf')} ↗</a>`
         : `<a class="rc-doc" href="/${slug}" data-goto="sheet">${t('info_fee')} →</a>`;
 
-    els.spot.innerHTML = `<div class="rc-head"><div class="rc-title">${esc(studioName(state.studio))}</div>`
+    // 제목은 견적서의 '견적서'처럼 종이의 이름('지점 안내'), 지점 이름은 날짜 자리(작은 회색 줄)에.
+    // 지점 이름을 제목으로 두면 바로 옆 선택값 · 탭 · 큰 제목과 한 화면에 네 번 겹친다
+    els.spot.innerHTML = `<div class="rc-head"><div class="rc-title">${t('spot_meta')}</div>`
         + `<button class="copy" data-copy="${esc(a1)}" data-i18n="spot_copy">${t('spot_copy')}</button></div>`
-        + `<div class="rc-meta">LAYER STUDIOS · ${t('spot_meta')}</div>`
+        + `<div class="rc-meta">LAYER STUDIOS · ${esc(studioName(state.studio))}</div>`
         + `<p class="spot-addr">${addrHtml(a1)}</p><p class="spot-addr2">${addrHtml(a2)}</p>`
         + '<div class="rc-rule"></div>'
         + rows.map(([k, v]) => li(k, v)).join('')

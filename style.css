@@ -746,8 +746,8 @@ input:focus-visible {
 }
 
 /* ═══════════════════════════════════════════
-   안내 — 요금표와 같은 짜임(큰 제목 · 번호 붙은 구역). 항목은 연회색 실선으로 나누고,
-   넓은 화면에서는 이름 | 내용 두 칸. 정보(주소 · 대수 · 전력)는 크게, 반복되는 당부는 회색 주석으로.
+   안내 — 요금표와 같은 짜임(큰 제목 · 번호 붙은 구역). 항목은 이름 아래 내용, 항목 사이는 연회색 실선.
+   정보(주소 · 대수 · 전력)는 크게, 반복되는 당부는 회색 주석으로.
    ═══════════════════════════════════════════ */
 .info-links {
     display: flex;
@@ -811,6 +811,12 @@ input:focus-visible {
     max-width: 40em;
 }
 
+/* 마지막 줄에 단어 하나만 남지 않게 ('… 90m / 직진', '… 거리 / 위치') */
+.gd-b > p,
+.gd-fine p {
+    text-wrap: pretty;
+}
+
 .gd-b > p + p {
     margin-top: var(--sp-xs);
 }
@@ -837,9 +843,8 @@ input:focus-visible {
     letter-spacing: -0.02em;
 }
 
-/* 괄호 속 도로명 주소는 한 덩이 — 줄이 바뀌어도 '(원효로 / 236)'처럼 갈라지지 않게 */
-.gd-addr .nb,
-.gd-addr2 .nb {
+/* 끝 괄호는 한 덩이 — 줄이 바뀌어도 '(원효로 / 236)', '(단 금, / 토요일은 불가)'처럼 갈라지지 않게 */
+.gd-b .nb {
     white-space: nowrap;
 }
 
@@ -948,19 +953,31 @@ input:focus-visible {
     margin-top: var(--sp-m);
 }
 
-/* 전력 배분 — 이름 · 값 목록. 줄 높이와 줄 사이 실선은 유료 주차장 표와 같다 */
+/* 전력 배분 — 이름 · 값 목록. 유료 주차장 표처럼 실선은 칸 끝까지, 값은 가장 긴 이름 뒤 한 열에
+   모으고 마지막 줄 아래에는 선을 두지 않는다. (예전 400px 폭은 단의 어느 선과도 맞지 않았고,
+   값을 오른쪽 끝에 붙이면 이름과 값이 멀어진다) */
 .gd-kv {
-    max-width: 400px;
+    display: grid;
+    grid-template-columns: max-content 1fr;
     margin-top: var(--sp-l);
-    border-bottom: 1px solid var(--line);
 }
 
 .gd-kv div {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--sp-m);
+    display: contents;
+}
+
+.gd-kv dt,
+.gd-kv dd {
     padding: var(--sp-s) 0;
     border-top: 1px solid var(--line);
+}
+
+.gd-kv dt {
+    padding-right: var(--sp-xl);
+}
+
+.gd-kv div:last-child > * {
+    padding-bottom: 0;
 }
 
 .gd-kv dd {
@@ -994,14 +1011,17 @@ input:focus-visible {
     color: var(--grey);
 }
 
+/* 값이 두 줄이 되면 고르게 나눈다 — 카드가 좁은 1024px에서 주차장 이름 뒤 거리만 아래로 떨어졌다 */
 .spot .li span:last-child {
     word-break: keep-all;
+    text-wrap: balance;
 }
 
-/* 가까운 유료 주차장의 거리 — 이름 옆에 회색으로 */
+/* 가까운 유료 주차장의 거리 — 이름 옆에 회색으로. 이름 끝 낱말과 붙여 둔다(&nbsp;) */
 .spot .li i {
     margin-left: 4px;
     font-style: normal;
+    white-space: nowrap;
     color: var(--grey);
 }
 
