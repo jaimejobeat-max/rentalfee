@@ -67,6 +67,7 @@ const I18N = {
         n_exh: '*전시 및 장기 대관 시 할인 적용 별도 협의', n_change: '*상세 협의 시 일부 견적이 변경될 수 있습니다.',
         n_contact: '일정 및 세부 문의는 <b>contact@plusjun.com</b> 메일로 부탁드립니다.',
         n_image: '이미지를 누르면 크게 볼 수 있습니다.', img_alt: '원본 요금표 (도면 포함)',
+        n_h_min: '*시간제는 기본 2시간부터 이용 가능합니다',
         n_h_single: '*단독 룸(A·B·D)은 최대 7명', n_h_combo: '*8명 이상은 복합 파트(A+B / B+D / A+B+D)',
         n_h_bg: '*A 파트는 백가든 이용이 포함된 요금입니다', n_h_opt: '*그린하우스 옵션 +4만원/시간', n_h_over: '*추가 시간 당 Day 요금의 10%',
         n_h_opt2: '*그린하우스·백가든 옵션 각 +30만원(16~30명) / +50만원(31명 이상) · 시간 무관 정액',
@@ -133,6 +134,7 @@ const I18N = {
         n_exh: '*Discounts for exhibitions and long-term rentals are negotiated separately', n_change: '*Quotes may change after detailed consultation.',
         n_contact: 'For scheduling and details, email <b>contact@plusjun.com</b>.',
         n_image: 'Tap the image to view it full size.', img_alt: 'original rate sheet (with floor plan)',
+        n_h_min: '*Hourly bookings start at 2 hours',
         n_h_single: '*Single rooms (A·B·D): up to 7 people', n_h_combo: '*8 or more: combined parts (A+B / B+D / A+B+D)',
         n_h_bg: '*Part A includes use of the back garden', n_h_opt: '*Greenhouse option: +₩40,000 per hour', n_h_over: '*Overtime: 10% of the Day rate per hour',
         n_h_opt2: '*Greenhouse / Back garden option: +₩300,000 (16–30) / +₩500,000 (31 or more) each, flat regardless of hours',
@@ -204,7 +206,7 @@ const state = {
     type: 'photo',
     time: 'day',
     personnel: 10,
-    hours: 1,
+    hours: 2,              // 홍대 시간제는 기본 2시간부터 (1시간 대관 없음)
     extraHours: 0,
     options: []
 };
@@ -299,6 +301,21 @@ function pickPart() {
     const keys = partsOf(state.studio);
     if (keys.includes(state.part) && partFits(state.part)) return;
     state.part = keys.find(k => partFits(k)) || (keys.includes(state.part) ? state.part : keys[0]);
+}
+
+// 홍대 16명 이상은 A+B+D(전관)만 받는다. A+B·B+D 등을 고른 채 인원이 16명을 넘으면 A+B+D 로 옮겨
+// 견적이 끊기지 않게 하고, 다시 15명 이하로 내려오면 원래 고른 파트로 되돌린다 (그 인원을 받을 수 있을 때).
+// 사람이 파트를 직접 고르면 되돌릴 파트는 잊는다.
+let hongdaeAutoFrom = null;
+function syncHongdaeWhole() {
+    if (!isHongdae()) { hongdaeAutoFrom = null; return; }
+    if (state.personnel > 15 && state.part !== 'A+B+D') {
+        hongdaeAutoFrom = state.part;
+        state.part = 'A+B+D';
+    } else if (state.personnel <= 15 && hongdaeAutoFrom && state.part === 'A+B+D' && partFits(hongdaeAutoFrom)) {
+        state.part = hongdaeAutoFrom;
+        hongdaeAutoFrom = null;
+    }
 }
 
 // ─── 계산 ───────────────────────────────────────────────
@@ -449,7 +466,7 @@ function renderTicks() {
 function renderScales() {
     const set = (id, a, b) => { const [x, y] = document.getElementById(id).children; x.textContent = a; y.textContent = b; };
     set('scale-personnel', t('people')(1), t('people')(PERSONNEL_MAX));
-    set('scale-hours', t('hours')(1), t('hours')(12));
+    set('scale-hours', t('hours')(2), t('hours')(12));
     set('scale-extra', t('hours')(0), t('hours')(6));
 }
 
@@ -778,6 +795,7 @@ function quoteDate() {
 }
 
 function render() {
+    syncHongdaeWhole();
     renderTicks();
     syncMode();
     syncToggles();
@@ -935,7 +953,7 @@ function renderSheetHongdae(sd, meta) {
         hit: small ? { row: state.part, col: nS } : null,
         values: key => sd.parts[key].hourly,
     }], ' data-mode="hourly"')
-        + notes(t('n_h_single'), t('n_h_combo'), t('n_h_bg'), t('n_h_opt'));
+        + notes(t('n_h_min'), t('n_h_single'), t('n_h_combo'), t('n_h_bg'), t('n_h_opt'));
 
     // 전관 (16인 이상) — A+B+D 고정 요금
     const fixed = sd.parts['A+B+D'].fixed;
@@ -964,6 +982,7 @@ function applySheetCell(td) {
     const t = td.closest('table');
     const sd = LAYER_MASTER_ENGINE.studios[state.studio];
     const col = +td.dataset.col, row = td.dataset.row;
+    hongdaeAutoFrom = null;
     const snap = bands => {
         const [lo, hi] = bands[col];
         if (state.personnel < lo || state.personnel > hi) state.personnel = lo;
@@ -1112,6 +1131,7 @@ document.addEventListener('click', e => {
         if (state.view !== 'calc') syncUrl();
     } else {
         state[set] = v;
+        if (set === 'part') hongdaeAutoFrom = null;
     }
     render();
 });

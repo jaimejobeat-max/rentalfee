@@ -117,7 +117,7 @@ const LAYER_MASTER_ENGINE = {
         }
     },
 
-    calculate: function ({ studio, part, type, time, personnel, hours = 1, extraHours = 0, options = [] }) {
+    calculate: function ({ studio, part, type, time, personnel, hours = 2, extraHours = 0, options = [] }) {
         const sData = this.studios[studio];
         if (!sData) return 0;
 
