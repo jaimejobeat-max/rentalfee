@@ -1065,9 +1065,8 @@ function renderInfo() {
 
     const pdf = info.pdf ? `<a href="${info.pdf}" target="_blank" rel="noopener">${t('info_pdf')} ↗</a>` : '';
     // 요금표와 같은 짜임: 큰 제목(LAYER 20 GUIDE) + 오른쪽 링크, 그 아래 번호 붙은 구역.
-    // 기존 홈페이지에서 이 시트를 Guide라 불렀다. 지점 이름은 탭(레이어 20 / Layer 20)처럼 띄어 쓴다
-    const title = LAYER_MASTER_ENGINE.studios[state.studio].sheet.title
-        .replace(/^LAYER(\d+)/, 'LAYER $1').replace(/RENTAL FEE$/, 'GUIDE');
+    // 기존 홈페이지에서 이 시트를 Guide라 불렀다
+    const title = LAYER_MASTER_ENGINE.studios[state.studio].sheet.title.replace(/RENTAL FEE$/, 'GUIDE');
     els.infoBody.innerHTML = `<div class="sh-head"><h2 class="sh-title">${titleHtml(title)}</h2>
         <span class="info-links">${pdf}<a href="/${STUDIO_SLUGS[state.studio]}" data-goto="sheet">${t('info_fee')} →</a></span></div>`
         + section('02', esc(t('info_g1')(studioName(state.studio))), '', `<div class="gd-list">${g1}</div>`)

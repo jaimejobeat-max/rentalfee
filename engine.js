@@ -22,7 +22,7 @@ const LAYER_MASTER_ENGINE = {
         'LAYER7': {
             // 인원 구간 [최소, 최대] — 요금표 열과 1:1 대응 (getN과 같은 구간)
             bands: [[1, 10], [11, 20], [21, 30], [31, 80]],
-            sheet: { title: 'LAYER7 RENTAL FEE', version: '2023.08.17', image: 'sheets/layer7.jpg', labels: { 'C': 'C (+가든)' }, event: [['ABC (ALL)', 1000]] },
+            sheet: { title: 'LAYER 7 RENTAL FEE', version: '2023.08.17', image: 'sheets/layer7.jpg', labels: { 'C': 'C (+가든)' }, event: [['ABC (ALL)', 1000]] },
             getN: (p) => Math.min(Math.ceil(p / 10) - 1, 3),
             parts: {
                 'A': { photo: { day: [180, 250, null, null], half: [100, 150, null, null] }, video: { day: [200, 300, null, null], half: [150, 200, null, null] } },
@@ -36,7 +36,7 @@ const LAYER_MASTER_ENGINE = {
         'LAYER20': {
             // 인원 구간 [최소, 최대] — 요금표 열과 1:1 대응 (getN과 같은 구간)
             bands: [[1, 10], [11, 20], [21, 30], [31, 80]],
-            sheet: { title: 'LAYER20 RENTAL FEE', version: '2023.09.11', image: 'sheets/layer20.jpg', labels: { 'ALL': 'ALL (1+2+3F)' }, event: [['1F', 1300], ['1+2F', 1600], ['ALL (1+2+3F)', 1800]] },
+            sheet: { title: 'LAYER 20 RENTAL FEE', version: '2023.09.11', image: 'sheets/layer20.jpg', labels: { 'ALL': 'ALL (1+2+3F)' }, event: [['1F', 1300], ['1+2F', 1600], ['ALL (1+2+3F)', 1800]] },
             getN: (p) => Math.min(Math.ceil(p / 10) - 1, 3),
             parts: {
                 '1F': { photo: { day: [200, 250, 450, 650], half: [150, 200, 300, 450] }, video: { day: [300, 400, 600, 900], half: [200, 300, 450, 650] } },
@@ -50,7 +50,7 @@ const LAYER_MASTER_ENGINE = {
         'LAYER11': {
             // 인원 구간 [최소, 최대] — 요금표 열과 1:1 대응 (getN과 같은 구간)
             bands: [[1, 10], [11, 20], [21, 30], [31, 40], [41, 80]],
-            sheet: { title: 'LAYER11 RENTAL FEE', version: '2023.08.17', image: 'sheets/layer11.jpg', labels: {}, event: [['A+B', 1300], ['A+B+카페', 1800]] },
+            sheet: { title: 'LAYER 11 RENTAL FEE', version: '2023.08.17', image: 'sheets/layer11.jpg', labels: {}, event: [['A+B', 1300], ['A+B+카페', 1800]] },
             getN: (p) => Math.min(Math.ceil(p / 10) - 1, 4),
             parts: {
                 'A': { photo: { day: [150, 200, 300, 400, null], half: [100, 150, 200, 300, null] }, video: { day: [250, 350, 500, 600, null], half: [150, 200, 300, 400, null] } },
@@ -64,7 +64,7 @@ const LAYER_MASTER_ENGINE = {
         'LAYER27': {
             // 인원 구간 [최소, 최대] — 요금표 열과 1:1 대응 (getN과 같은 구간)
             bands: [[1, 10], [11, 20], [21, 30], [31, 80]],
-            sheet: { title: 'LAYER27 RENTAL FEE', version: '2024.05.22', image: 'sheets/layer27.jpg', labels: { 'A': 'A (1F+철제난간)', 'ALL': 'ALL (2F오피스 포함)' }, event: [['A (1F+철제난간)', 700], ['ALL (2F오피스 포함)', 1000]] },
+            sheet: { title: 'LAYER 27 RENTAL FEE', version: '2024.05.22', image: 'sheets/layer27.jpg', labels: { 'A': 'A (1F+철제난간)', 'ALL': 'ALL (2F오피스 포함)' }, event: [['A (1F+철제난간)', 700], ['ALL (2F오피스 포함)', 1000]] },
             getN: (p) => Math.min(Math.ceil(p / 10) - 1, 3),
             parts: {
                 'A': { photo: { day: [150, 200, 250, 400], half: [120, 150, 200, 400] }, video: { day: [200, 250, 350, 600], half: [150, 200, 300, 500] } },
@@ -74,7 +74,7 @@ const LAYER_MASTER_ENGINE = {
         'LAYER26': {
             // 인원 구간 [최소, 최대] — 요금표 열과 1:1 대응 (getN과 같은 구간)
             bands: [[1, 10], [11, 20], [21, 30], [31, 80]],
-            sheet: { title: 'LAYER26 RENTAL FEE', version: '2024.05.22', image: 'sheets/layer26.jpg', labels: { 'A': 'A (1F)', 'AB': 'AB (1+2F)' }, event: [['AB (1+2F)', 700]] },
+            sheet: { title: 'LAYER 26 RENTAL FEE', version: '2024.05.22', image: 'sheets/layer26.jpg', labels: { 'A': 'A (1F)', 'AB': 'AB (1+2F)' }, event: [['AB (1+2F)', 700]] },
             getN: (p) => Math.min(Math.ceil(p / 10) - 1, 3),
             parts: {
                 'A': { photo: { day: [150, 200, 250, 400], half: [120, 150, 200, 300] }, video: { day: [200, 250, 350, 550], half: [150, 200, 300, 450] } },
@@ -84,7 +84,7 @@ const LAYER_MASTER_ENGINE = {
         'LAYER41': {
             // 인원 구간 [최소, 최대] — 요금표 열과 1:1 대응 (getN과 같은 구간)
             bands: [[1, 10], [11, 15], [16, 20], [21, 30], [31, 80]],
-            sheet: { title: 'LAYER41 RENTAL FEE', version: '2023.08.17', image: 'sheets/layer41.jpg', labels: { 'A': 'A (1F)', 'AB': 'AB (1+2F)', 'ABC': 'ABC (1+2+3F)', 'C': 'C (3F)', 'AC': 'AC (1+3F)' }, event: [['AB (1+2F)', 1300], ['ABC (1+2+3F)', 1800]] },
+            sheet: { title: 'LAYER 41 RENTAL FEE', version: '2023.08.17', image: 'sheets/layer41.jpg', labels: { 'A': 'A (1F)', 'AB': 'AB (1+2F)', 'ABC': 'ABC (1+2+3F)', 'C': 'C (3F)', 'AC': 'AC (1+3F)' }, event: [['AB (1+2F)', 1300], ['ABC (1+2+3F)', 1800]] },
             getN: (p) => p <= 10 ? 0 : p <= 15 ? 1 : p <= 20 ? 2 : p <= 30 ? 3 : 4,
             parts: {
                 'A': { photo: { day: [200, 250, 300, 400, 500], half: [120, 180, 230, 300, 350] }, video: { day: [250, 300, 400, 500, 700], half: [150, 250, 300, 400, 500] } },
