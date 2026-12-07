@@ -68,8 +68,8 @@ const LAYER_INFO = (() => {
                 en: ['5 min walk from Hangangjin Station / 10 min walk from Itaewon Station', CAR.en],
             },
             parking: {
-                ko: ['1F + 2F : 2대', '한 층만 대관 시 : 각 1대', OVER.ko],
-                en: ['1F + 2F: 2 cars', 'Single floor: 1 car each', OVER.en],
+                ko: ['최대 : 3대', '차고지 1대, 외부 지정 주차 1대, 차고지 앞 1대 주차 가능합니다.', OVER.ko],
+                en: ['Maximum: 3 cars', 'One car in the garage, one in the designated spot outside, and one in front of the garage.', OVER.en],
             },
             paid: [
                 { name: '한남동공영주차장', dist: '467m', addr: '서울 용산구 한남동 685-46', note: perHour(3000) },
@@ -90,13 +90,15 @@ const LAYER_INFO = (() => {
             },
             parking: {
                 ko: [
+                    '차고지 : 4대', '교회 주차장 : 2대',
                     '*차고지는 높이 상 스타렉스 차종 정도까지 진입 가능한 점 참고 부탁드립니다.',
-                    '*지점 옆 교회 측 야외주차장이 섭외되어 있습니다. 해당 주차장에 2대까지 더 주차 가능합니다. (단 금, 토요일은 불가)',
+                    '*교회 주차장은 지점 옆 교회 측 야외주차장으로, 금, 토요일에는 이용할 수 없습니다.',
                     OVER.ko,
                 ],
                 en: [
+                    'Garage: 4 cars', 'Church lot: 2 cars',
                     '*The garage height allows vehicles up to about the size of a Hyundai Starex van.',
-                    '*An outdoor lot at the church next door is arranged for us. Up to 2 more cars can park there (not on Fridays and Saturdays).',
+                    '*The church lot is the outdoor lot of the church next door. It is not available on Fridays and Saturdays.',
                     OVER.en,
                 ],
             },
