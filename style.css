@@ -548,14 +548,18 @@ input:focus-visible {
    요금표
    ═══════════════════════════════════════════ */
 /* 화면 제목 — 요금표·안내가 같은 머리를 쓴다: 큰 제목 왼쪽, 버전·링크 오른쪽.
-   지점 행 아래 2u(행의 아래 여백)에서 시작해, 아래로 1u 띄우고 다음 구역으로 이어진다 */
+   지점 선택과는 연회색 선(항목 사이 선과 같은 색)으로 가르고 32 띄워 시작한다 — 선이 없으면 제목이
+   위아래 40 사이에 떠서 지점 버튼과 한 덩이로 읽혔다. 검은 선은 번호 붙은 구역 사이에만 쓴다.
+   아래로 1u 띄우고 다음 구역으로 이어진다 */
 .sh-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: var(--sp-s) var(--sp-l);
+    padding-top: var(--sp-xl);
     padding-bottom: var(--u);
+    border-top: 1px solid var(--line);
 }
 
 /* 가견적서의 'Estimate'와 같은 말투: 중간 굵기, 좁은 자간.
