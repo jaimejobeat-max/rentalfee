@@ -173,11 +173,11 @@ const LAYER_INFO = (() => {
             parking: {
                 ko: [
                     '전체 대관 시 : 5대', '1층 대관 시 : 3대', '3층 대관 시 : 2대', OVER.ko,
-                    '**주차는 스튜디오 건물에 붙여 1대, 1층 셔터문을 열어 안으로 승용차 2대 가능합니다. 그 외 200m 밖에 저희의 야외 지정 주차장 3칸이 있습니다. (광나루로 6길 15 / 지정1, 2, 3)',
+                    '**주차는 스튜디오 건물에 붙여 1대, 1층 셔터문을 열어 안으로 승용차 2대 가능합니다. 그 외 야외 지정 주차장 3칸이 있습니다. (아래 안내)',
                 ],
                 en: [
                     'Whole building: 5 cars', '1F: 3 cars', '3F: 2 cars', OVER.en,
-                    '**1 car beside the building and 2 passenger cars inside through the 1F shutter door. We also have 3 reserved outdoor bays about 200m away (광나루로 6길 15 / bays 1, 2, 3).',
+                    '**1 car beside the building and 2 passenger cars inside through the 1F shutter door. We also have 3 reserved outdoor bays (see below).',
                 ],
             },
             // 야외 지정 주차장 — 주소(광나루로6길 15)를 지도에 치면 큰 필지의 반대쪽 끝으로 안내돼서,

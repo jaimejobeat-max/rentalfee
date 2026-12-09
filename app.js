@@ -18,7 +18,7 @@ const I18N = {
         spot_meta: '지점 안내', spot_copy: '주소 복사', spot_parking: '주차 가능', spot_paid: '가까운 유료 주차장',
         spot_stat: (k, v) => `${k} ${v}`, spot_calc: '이 지점 견적 내기',
         info_h: { address: '주소', access: '찾아오시는 길', parking: '주차 가능 대수', paid: '유료 주차장', generator: '발전차', power: '전력' },
-        info_pw: { total: '총 전력', usable: '가용 전력', approx: v => `약 ${v}` },
+        info_pw: { total: '총 전력', usable: '가용 전력', approx: v => `약 ${v}`, spare: '예비' },
         info_pk_cols: ['주차장', '거리', '주소', '운영 · 요금'],
         lot_map: '지도에서 보기', lot_zoom: '사진 크게 보기',
         info_paid_note: '', copy: '복사', copied: '복사됨',
@@ -91,7 +91,7 @@ const I18N = {
         spot_meta: 'Studio guide', spot_copy: 'Copy address', spot_parking: 'Parking', spot_paid: 'Nearest car park',
         spot_stat: (k, v) => `${k}: ${v}`, spot_calc: 'Get a quote for this studio',
         info_h: { address: 'Address', access: 'Getting here', parking: 'Parking', paid: 'Paid parking nearby', generator: 'Generator truck', power: 'Power' },
-        info_pw: { total: 'Total power', usable: 'Usable power', approx: v => `~${v}` },
+        info_pw: { total: 'Total power', usable: 'Usable power', approx: v => `~${v}`, spare: 'Spare' },
         info_pk_cols: ['Car park', 'Distance', 'Address', 'Hours · rate'],
         lot_map: 'Open in a map', lot_zoom: 'View larger photo',
         info_paid_note: '*Names and addresses are kept in Korean so you can paste them into a map app.', copy: 'Copy', copied: 'Copied',
@@ -1068,8 +1068,9 @@ function renderInfo() {
     const power = pw && (stats([[PW.total, `${pw.total}kW`],
         ...(pw.usable ? [[PW.usable, pw.approx ? PW.approx(`${pw.usable}kW`) : `${pw.usable}kW`]] : [])])
         + `<dl class="gd-kv">${pw.lines.map(l => {
-            const i = l.lastIndexOf(' - ');
-            return `<div><dt>${esc(l.slice(0, i))}</dt><dd>${esc(l.slice(i + 3))}</dd></div>`;
+            // 이름은 원본 인쇄물 그대로(info.js) — 영어로 적힌 'Spare'만 지금 언어로 옮긴다
+            const i = l.lastIndexOf(' - '), k = l.slice(0, i);
+            return `<div><dt>${esc(k === 'Spare' ? PW.spare : k)}</dt><dd>${esc(l.slice(i + 3))}</dd></div>`;
         }).join('')}</dl>`);
 
     const g1 = item('address', address) + item('access', lines(info.access[L]))

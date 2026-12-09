@@ -538,6 +538,12 @@ input:focus-visible {
     word-break: keep-all;
 }
 
+/* 주석 속 메일 주소 — 브라우저 기본 굵게(700) 대신 사이트 강조 굵기(600) */
+.note b,
+.rc-foot b {
+    font-weight: var(--w);
+}
+
 /* ═══════════════════════════════════════════
    요금표
    ═══════════════════════════════════════════ */
@@ -991,8 +997,8 @@ input:focus-visible {
     padding-bottom: 0;
 }
 
+/* 값도 본문과 같은 보통 굵기 — 이름과 값은 열로 나뉘어 굵기로 가를 필요가 없다 (중간 굵기는 어중간해 보였다) */
 .gd-kv dd {
-    font-weight: var(--w-mid);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1016,8 +1022,11 @@ input:focus-visible {
 
 /* 약도가 있으면: 제목 줄은 위에 길게, 그 아래 사진 · 약도를 나란히, 길 안내는 맨 아래.
    두 칸 폭은 사진(3:4)과 약도의 가로:세로 비율대로 나눠 높이가 같다 (--lot-cols, app.js renderLot).
+   사진 · 약도 한 쌍은 유료 주차장 표처럼 칸 끝까지 써서 오른쪽 끝이 항목 사이 실선과 맞고,
+   길 안내 · 주석 글은 본문처럼 읽기 좋은 폭(40em · 46em)에서 끊는다.
    간격은 가까운 것부터: 사진 – 약도 12(한 쌍으로 읽히게) < 제목 – 그림 16 < 그림 – 길 안내 24 */
 .gd-lot.has-sketch {
+    max-width: none;
     grid-template-columns: var(--lot-cols, minmax(0, 240px) minmax(0, 1fr));
     grid-template-rows: none;
     grid-template-areas: "head head" "photo map" "body body";
@@ -1282,6 +1291,7 @@ input:focus-visible {
 .copy {
     margin-left: 2px;
     font-size: var(--fs-ui);
+    font-weight: 400;   /* 옆 줄의 굵기를 물려받지 않게 — 큰 주소(500) 옆에서도 다른 복사와 같게 */
     letter-spacing: 0;
     color: var(--black);
     white-space: nowrap;
