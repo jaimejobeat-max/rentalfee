@@ -1104,10 +1104,11 @@ function renderLot(lot, address) {
         ? `<a class="lot-map" href="${esc(lot.map)}" target="_blank" rel="noopener">${t('lot_map')} ↗</a>` : '';
     // 사진과 약도를 나란히 둘 때 두 칸 폭을 각 그림의 가로:세로 비율대로 나눠, 화면 폭이 바뀌어도 높이가 같게 한다
     const sk = lot.sketch;
-    const cols = sk ? ` style="--lot-cols: minmax(0, ${(100 * lot.w / lot.h).toFixed(2)}fr) minmax(0, ${(100 * sk.box[2] / sk.box[3]).toFixed(2)}fr)"` : '';
+    // 휴대폰에서 위아래로 쌓을 때는 사진을 약도와 같은 가로:세로(--lot-ar)로 잘라 두 장이 같은 크기의 한 쌍이 된다
+    const cols = sk ? ` style="--lot-cols: minmax(0, ${(100 * lot.w / lot.h).toFixed(2)}fr) minmax(0, ${(100 * sk.box[2] / sk.box[3]).toFixed(2)}fr); --lot-ar: ${sk.box[2]} / ${sk.box[3]}"` : '';
     return `<div class="gd-lot${sk ? ' has-sketch' : ''}"${cols}>`
         + `<div class="lot-head">${address}<p class="lot-meta">${esc(lot.meta[L])}</p></div>`
-        + `<a class="lot-photo" href="${lot.photo}" target="_blank" rel="noopener" aria-label="${esc(t('lot_zoom'))}">`
+        + `<a class="lot-photo" href="${lot.photo}" target="_blank" rel="noopener" aria-label="${esc(lot.alt[L])} — ${esc(t('lot_zoom'))}">`
         + `<img src="${lot.photo}" width="${lot.w}" height="${lot.h}" alt="${esc(lot.alt[L])}"></a>`
         + (lot.sketch ? renderSketch(lot.sketch) : '')
         + `<div class="lot-body"><ol class="lot-steps">${lot.steps[L].map(s => `<li>${esc(s)}</li>`).join('')}</ol>`
@@ -1119,6 +1120,7 @@ function renderLot(lot, address) {
 // 길은 지도 좌표(지도 화면 픽셀)로 그려 칸 폭에 맞춰 줄고 늘지만, 글씨 · 번호 · 걷는 길 굵기는 화면에서 늘 같은 크기다:
 // 글씨와 번호는 지도 위 한 점에 붙인 덩이(.sk-k) 안에 화면 px 로 그리고, 그 덩이를 --sk 배(화면 1px 이 지도 좌표로
 // 몇 단위인지, sketchFit 이 잰다)로 키운다. 그래서 글씨는 폭과 상관없이 사이트 가장 작은 단계(13px)다
+// (약도가 320px보다 좁을 때만 약도와 같이 줄어든다 — sketchFit)
 function renderSketch(sk) {
     const L = state.lang;
     const [x, y, w, h] = sk.box;
@@ -1148,9 +1150,13 @@ function renderSketch(sk) {
         + '</svg>';
 }
 
-// 약도의 지금 폭을 재서 --sk(화면 1px = 지도 좌표 몇 단위)를 넣는다. 화면 폭이 바뀌거나 다시 그릴 때마다
+// 약도의 지금 폭을 재서 --sk(화면 1px = 지도 좌표 몇 단위)를 넣는다. 화면 폭이 바뀌거나 다시 그릴 때마다.
+// 약도가 SKETCH_MIN(320px)보다 좁으면 그 폭에서의 값으로 멈춰, 글씨 · 번호도 약도와 같이 줄어든다 —
+// 13px 그대로 두면 320px 휴대폰(약도 280px)에서 'LAYER 41'이 왼쪽 끝에서 잘리고 영어 길 이름이 번호와 겹친다
+const SKETCH_MIN = 320;
 const sketchFit = new ResizeObserver(entries => entries.forEach(({ target, contentRect }) => {
-    if (contentRect.width) target.style.setProperty('--sk', (target.viewBox.baseVal.width / contentRect.width).toFixed(4));
+    if (contentRect.width) target.style.setProperty('--sk',
+        (target.viewBox.baseVal.width / Math.max(contentRect.width, SKETCH_MIN)).toFixed(4));
 }));
 
 // 주차 줄 가운데 '1F + 2F : 2대' 처럼 짧은 '구분 : 대수' 줄
@@ -1467,7 +1473,9 @@ if (slugStudio) {
         const toParking = () => (els.infoBody.querySelector('[data-k="lot"]')
             || els.infoBody.querySelector('[data-k="parking"]'))?.scrollIntoView({ block: 'start' });
         toParking();
-        if (document.fonts) document.fonts.ready.then(toParking);
+        // 그 사이 손님이 스크롤을 시작했으면 끌어올리지 않는다 (느린 망에서 글꼴이 늦게 올 때)
+        const y0 = scrollY;
+        if (document.fonts) document.fonts.ready.then(() => { if (Math.abs(scrollY - y0) < 2) toParking(); });
     }
 } else if (location.hash === '#sheet') {
     setView('sheet');

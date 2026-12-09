@@ -553,8 +553,8 @@ input:focus-visible {
 }
 
 /* 가견적서의 'Estimate'와 같은 말투: 중간 굵기, 좁은 자간.
-   폰에서는 지점 이름 / RENTAL FEE 두 줄로 쌓아 화면 폭을 채운다 — 한 줄에 넣으려 줄이면
-   바로 위의 선택값(26px)과 크기가 비슷해져 제목이 묻힌다 */
+   폰에서 요금표는 지점 이름 / RENTAL FEE 두 줄로 쌓아 화면 폭을 채운다 — 한 줄에 넣으려 줄이면
+   바로 위의 선택값(28px)과 크기가 비슷해져 제목이 묻힌다. 안내 제목은 짧아 한 줄 (아래) */
 .sh-title {
     font-size: min(48px, 12.8vw);
     font-weight: var(--w-mid);
@@ -565,6 +565,17 @@ input:focus-visible {
 
 .sh-title span {
     display: block;
+}
+
+/* 안내 제목(LAYER 41 GUIDE)은 900px 아래(폰 · 태블릿)에서도 한 줄 — 두 줄로 쌓으면 'GUIDE'가 짧아 왼쪽에 뭉친다.
+   폭의 11%(가장 긴 HONGDAE GUIDE 가 320px 폰에서도 한 줄) · 최대 44px 로, 위의 선택값(28px)보다 확실히 크다.
+   :where 로 셈을 .sh-title 과 같게 둬서 900px 부터는 아래 넓은 화면 규칙(52px)을 그대로 따른다 */
+:where(.info) .sh-title {
+    font-size: min(44px, 11vw);
+}
+
+:where(.info) .sh-title span {
+    display: inline;
 }
 
 .sh-ver {
@@ -1020,6 +1031,30 @@ input:focus-visible {
 
 .gd-lot.has-sketch .lot-body {
     margin-top: var(--sp-l);
+}
+
+/* 본문 칸이 좁으면(530px 미만 — 900–990px 화면에서 오른쪽 안내 카드 옆 칸) 사진 · 약도를 나란히 두면
+   약도가 320px 아래로 줄어 13px 글씨가 서로 겹치거나 가장자리에서 잘린다. 그 폭에서는 휴대폰처럼 위아래로 쌓는다.
+   폭은 화면이 아니라 칸을 재고(container), 컨테이너 쿼리를 모르는 브라우저는 아래 767px 규칙으로 휴대폰에서만 쌓인다 */
+[data-k="lot"] > .gd-b {
+    container-type: inline-size;
+}
+
+@container (max-width: 529px) {
+    .gd-lot.has-sketch {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "head" "photo" "map" "body";
+    }
+
+    .gd-lot.has-sketch .lot-sketch {
+        margin-top: var(--sp-s);
+    }
+
+    .gd-lot.has-sketch .lot-photo img {
+        aspect-ratio: var(--lot-ar, 1 / 1);
+        object-fit: cover;
+        object-position: 50% 62%;
+    }
 }
 
 .lot-head {
@@ -1596,7 +1631,7 @@ input:focus-visible {
         padding: 16px 0 32px;
     }
 
-    /* 지정 주차장 — 사진 위 · 글 아래. 세로 사진을 정사각으로 잘라(위 하늘 · 아래 바닥을 덜어 냄)
+    /* 지정 주차장 — 글 → 사진 → 약도 → 길 안내. 세로 사진은 위 하늘 · 아래 바닥을 덜어 내고 잘라
        칸 표시와 고깔이 첫 화면에 들어오게 한다. 누르면 원본 전체가 열린다 */
     .gd-lot {
         grid-template-columns: minmax(0, 1fr);
@@ -1619,6 +1654,14 @@ input:focus-visible {
         aspect-ratio: 1 / 1;
         object-fit: cover;
         object-position: 50% 70%;
+    }
+
+    /* 약도가 있으면 사진을 약도와 같은 가로:세로로 잘라(--lot-ar, app.js renderLot) 두 장의 높이를 맞춘다.
+       높이가 거의 같지만 다른 두 장(정사각 335 · 약도 270)이 쌓이면 어긋나 보이기 때문.
+       세로 위치 62% 는 흰 건물 벽 아래 끝 · 고깔 · 지정 2 · 3 글씨가 함께 들어오는 자리 */
+    .gd-lot.has-sketch .lot-photo img {
+        aspect-ratio: var(--lot-ar, 1 / 1);
+        object-position: 50% 62%;
     }
 
     .row-h {
