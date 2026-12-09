@@ -853,10 +853,19 @@ const bandLabel = (b, i, bands) => t('band')(b, i, bands.length);
 const bandIndex = (bands, p) => bands.findIndex(([lo, hi]) => p >= lo && p <= hi);
 const cell = v => (v === null || v === 0) ? '<span class="sh-na">–</span>' : fmt(v);
 
+// 표 칸 폭 — 파트 열은 남는 폭(한 그룹 32% · 두 그룹 20%), 숫자 칸은 모두 같은 폭.
+// 글자 길이대로 두면 '~10' · '31~' 칸만 좁아져 숫자 사이가 48–64px로 들쭉날쭉했고,
+// '1,200'이 든 표만 칸이 넓어져 위아래 표의 세로 구분선이 3–10px씩 어긋났다.
+// 한 화면의 표는 같은 파트 열 몫을 써서 구분선이 한 줄에 선다 — 행사 표(eventTable)도,
+// 숫자 칸이 여섯인 홍대(시간제)는 두 표 모두 22%로 숫자 칸을 넓힌다
+const SH_LABEL = { 1: 32, 2: 20 };
+const colPct = (cols, label) => +((100 - label) / cols).toFixed(4);
+const colgroup = (cols, label) => `<colgroup><col>${`<col style="width:${colPct(cols, label)}%">`.repeat(cols)}</colgroup>`;
+
 // 한 장의 표. 원본 요금표처럼 그룹(사진 | 영상)을 한 표에 나란히 둔다.
 //   rows   : [{key, label}]
 //   groups : [{name, attrs, hit: {row, col} | null, values: rowKey → number[]}]
-function table(bands, rows, groups, attrs) {
+function table(bands, rows, groups, attrs, label = SH_LABEL[groups.length]) {
     const gHead = groups.map(g => `<th class="sh-g" colspan="${bands.length}">${g.name}</th>`).join('');
     // 두 번째 그룹의 첫 칸에는 sh-sep — 그룹 사이 세로 실선
     const sep = (gi, i) => (gi > 0 && i === 0) ? ' sh-sep' : '';
@@ -874,7 +883,7 @@ function table(bands, rows, groups, attrs) {
         }).join('')).join('');
         return `<tr><th class="${rowHit ? 'hit' : ''}">${esc(partName(r.label))}</th>${tds}</tr>`;
     }).join('');
-    return `<div class="sh-wrap"><table class="sh-t sh-g${groups.length}"${attrs || ''}>
+    return `<div class="sh-wrap"><table class="sh-t sh-g${groups.length}"${attrs || ''}>${colgroup(bands.length * groups.length, label)}
     <thead><tr><th class="sh-corner" rowspan="2">${t('band_unit')}</th>${gHead}</tr><tr>${bHead}</tr></thead>
     <tbody>${body}</tbody></table></div>`;
 }
@@ -902,9 +911,18 @@ function sheetHead(meta) {
 const notes = (...items) => `<p class="note sh-notes">${items.map(t => `<span>${t}</span>`).join('')}</p>`;
 const sheetFoot = () => notes(t('n_exh'), t('n_change'));
 
-function eventTable(meta) {
-    const rows = meta.event.map(([k, v]) => `<tr><th>${esc(partName(k))}</th><td>${fmt(v)}</td></tr>`).join('');
-    return `<div class="sh-wrap"><table class="sh-t sh-t-event"><tbody>${rows}</tbody></table></div>
+// 행사 요금 — 인원 구간이 없는 한 값이지만, 위 요금표와 같은 칸 나눔을 써서
+// 파트 열 구분선이 위 표와 한 줄에 서고 금액은 첫 숫자 칸(~10) 자리에 온다.
+// 넓은 화면(사진 | 영상 한 표)과 좁은 화면(따로 쌓은 표)의 칸 수가 달라 두 벌을 만든다
+function eventTable(meta, nb) {
+    const one = groups => {
+        const cols = nb * groups, w = colPct(cols, SH_LABEL[groups]);
+        const rows = meta.event.map(([k, v]) =>
+            `<tr><th>${esc(partName(k))}</th><td>${fmt(v)}</td>${cols > 1 ? `<td colspan="${cols - 1}"></td>` : ''}</tr>`).join('');
+        return `<div class="sh-wrap"><table class="sh-t sh-t-event"><colgroup><col><col style="width:${w}%">`
+            + `${cols > 1 ? `<col style="width:${+(w * (cols - 1)).toFixed(4)}%">` : ''}</colgroup><tbody>${rows}</tbody></table></div>`;
+    };
+    return `<div class="sh-desk">${one(2)}</div><div class="sh-mob">${one(1)}</div>
     <p class="note">${t('n_contact')}</p>`;
 }
 
@@ -917,9 +935,9 @@ function imageBlock(meta) {
 
 // 공통 꼬리: 행사 · 도면. 구역 번호는 앞 구역 수에 이어 붙인다.
 // 꼬리 주석(전시·장기 대관, 변경 가능)은 행사 구역에 붙이고, 행사가 없는 지점은 따로 둔다.
-function sheetTail(meta, n) {
+function sheetTail(meta, n, nb) {
     let out = '';
-    if (meta.event.length) out += section(pad(n++), t('sec_event'), t('unit'), eventTable(meta) + sheetFoot());
+    if (meta.event.length) out += section(pad(n++), t('sec_event'), t('unit'), eventTable(meta, nb) + sheetFoot());
     else out += `<div class="row">${sheetFoot()}</div>`;
     if (meta.image) out += section(pad(n++), t('sec_plan'), null, imageBlock(meta));
     return out;
@@ -949,9 +967,10 @@ function renderSheetGeneral(sd, meta) {
     return sheetHead(meta)
         + section('02', t('sec_day'), t('unit'), block('day'))
         + section('03', t('sec_half'), t('unit'), block('half'))
-        + sheetTail(meta, 4);
+        + sheetTail(meta, 4, bands.length);
 }
 
+const HD_LABEL = 22;
 function renderSheetHongdae(sd, meta) {
     const small = state.personnel <= 15;
     const nS = bandIndex(sd.bands_small, state.personnel);
@@ -963,7 +982,7 @@ function renderSheetHongdae(sd, meta) {
         name: t('g_hourly'),
         hit: small ? { row: state.part, col: nS } : null,
         values: key => sd.parts[key].hourly,
-    }], ' data-mode="hourly"')
+    }], ' data-mode="hourly"', HD_LABEL)
         + notes(t('n_h_min'), t('n_h_single'), t('n_h_combo'), t('n_h_bg'), t('n_h_opt'));
 
     // 전관 (16인 이상) — A+B+D 고정 요금
@@ -973,7 +992,7 @@ function renderSheetHongdae(sd, meta) {
         name: 'A+B+D',
         hit: (!small && state.part === 'A+B+D') ? { row: state.time, col: nL } : null,
         values: key => fixed[key],
-    }], ' data-mode="fixed"')
+    }], ' data-mode="fixed"', HD_LABEL)
         + notes(t('n_h_over'), t('n_h_opt2'));
 
     return sheetHead(meta)

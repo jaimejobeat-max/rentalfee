@@ -309,6 +309,13 @@ input:focus-visible {
     color: var(--grey);
 }
 
+/* 요금표 · 안내의 01 지점 줄은 현재값을 감춘다 — 밑줄 친 버튼과 바로 아래 큰 제목(LAYER 41 GUIDE)이 이미 지점을 말해
+   이름이 위쪽 230px 안에 세 번 나왔다. 자리는 남겨, 견적 ↔ 요금표 ↔ 안내를 오갈 때 버튼 줄 위치와
+   넓은 화면 오른쪽 카드 제목의 높이 맞춤이 그대로다 */
+.sheet > .row:first-child .row-h em {
+    visibility: hidden;
+}
+
 /* ─── Option tabs — 상자 없이 텍스트만. 회색 → 선택 시 검정 + 밑줄(밑줄 탭 공통 규칙) ── */
 .opts {
     display: flex;
@@ -737,11 +744,7 @@ input:focus-visible {
     font-weight: var(--w);
 }
 
-/* 행사 12h — 두 칸짜리 */
-.sh-t-event th:first-child {
-    width: 46%;
-}
-
+/* 행사 12h — 칸 나눔은 위 요금표와 같다 (app.js eventTable). 금액은 첫 숫자 칸 자리, 나머지는 빈칸 */
 .sh-t-event td {
     font-weight: var(--w);
 }
@@ -778,6 +781,9 @@ input:focus-visible {
 }
 
 .info-links a {
+    /* 누르는 높이 28 — 위아래 4씩 넓히고 같은 만큼 당겨, 보이는 자리와 줄 간격은 그대로 */
+    padding: 4px 0;
+    margin: -4px 0;
     text-decoration: underline;
     text-underline-offset: 3px;
 }
@@ -1643,6 +1649,20 @@ input:focus-visible {
     /* 휴대폰은 한 화면에 행이 더 보이도록 행 간격을 한 단계 줄인다 (선 아래 16 · 머리 아래 16 · 행 아래 32) */
     .row {
         padding: 16px 0 32px;
+    }
+
+    /* 요금표 숫자 칸 좌우 여백 1px — 칸은 같은 폭(app.js colgroup)이라 글자는 가운데 그대로이고,
+       '11~15' 같은 머리가 360px 폰에서도 제 칸 몫 안에 들어가 그 칸만 벌어지지 않는다 */
+    .sh-t td,
+    .sh-t thead tr:last-child th {
+        padding-left: 1px;
+        padding-right: 1px;
+    }
+
+    /* 홍대 표(data-mode)는 숫자 칸이 여섯이라 파트 열 몫이 좁다(22%) — 긴 영어 이름('A + back garden')은
+       한 줄로 버티면 파트 열이 넓어져 숫자 칸이 다시 벌어지므로 두 줄로 내린다 */
+    .sh-t[data-mode] tbody th {
+        white-space: normal;
     }
 
     /* 지정 주차장 — 글 → 사진 → 약도 → 길 안내. 세로 사진은 위 하늘 · 아래 바닥을 덜어 내고 잘라
