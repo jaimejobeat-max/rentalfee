@@ -1002,8 +1002,24 @@ input:focus-visible {
     scroll-margin-top: calc(var(--header-h) + var(--sp-m));
 }
 
+/* 약도가 있으면: 제목 줄은 위에 길게, 그 아래 사진 · 약도를 나란히, 길 안내는 맨 아래 */
+.gd-lot.has-sketch {
+    grid-template-rows: none;
+    grid-template-areas: "head head" "photo map" "body body";
+    row-gap: var(--sp-m);
+}
+
 .lot-head {
     grid-area: head;
+}
+
+/* 주소 한 줄 + 복사 — 주소 칸(.gd-addr2)처럼 주소 바로 뒤에 복사 */
+.lot-addr {
+    margin-top: var(--sp-xs);
+}
+
+.lot-addr span {
+    margin-right: 2px;
 }
 
 .lot-body {
@@ -1068,6 +1084,75 @@ input:focus-visible {
 
 .lot-map:hover {
     color: var(--grey);
+}
+
+/* 약도 — 흰 종이 위에 회색 길 · 검정 걷는 길. 글씨 크기는 지도 좌표 단위라 화면에서는 약 1/4로 줄어든다
+   (넓은 화면 약 14px, 휴대폰 약 11px) */
+.lot-sketch {
+    grid-area: map;
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--sans);
+}
+
+.sk-bg {
+    fill: var(--white);
+}
+
+.sk-road {
+    fill: none;
+    stroke: var(--line);
+    stroke-linejoin: round;
+}
+
+.sk-route {
+    fill: none;
+    stroke: var(--black);
+    stroke-width: 10;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.sk-name,
+.sk-place {
+    font-size: 48px;
+    letter-spacing: -0.01em;
+    fill: var(--grey);
+}
+
+.sk-place {
+    font-size: 44px;
+}
+
+.sk-label {
+    font-size: 50px;
+    font-weight: var(--w);
+    letter-spacing: -0.01em;
+    fill: var(--black);
+}
+
+.sk-step circle,
+.sk-end rect {
+    fill: var(--black);
+}
+
+.sk-step text,
+.sk-end text {
+    font-size: 44px;
+    font-weight: var(--w);
+    fill: var(--white);
+    font-variant-numeric: tabular-nums;
+}
+
+.sk-north path {
+    fill: var(--grey);
+}
+
+.sk-north text {
+    font-size: 36px;
+    font-weight: var(--w);
+    fill: var(--grey);
 }
 
 /* 지점 카드 — 안내 화면 오른쪽, 견적서와 같은 흰 종이(넓은 화면에서만, 아래 900px 규칙).
@@ -1499,6 +1584,23 @@ input:focus-visible {
         grid-template-rows: none;
         grid-template-areas: "head" "photo" "body";
         gap: var(--sp-m);
+    }
+
+    .gd-lot.has-sketch {
+        grid-template-areas: "head" "photo" "map" "body";
+    }
+
+    /* 휴대폰은 약도가 좁아(약 1/4.5배) 글씨를 한 단계 키운다 — 화면에서 약 11–13px */
+    .sk-name {
+        font-size: 56px;
+    }
+
+    .sk-place {
+        font-size: 52px;
+    }
+
+    .sk-label {
+        font-size: 56px;
     }
 
     .lot-photo img {

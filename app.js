@@ -1088,19 +1088,50 @@ function renderInfo() {
 
 // 야외 지정 주차장 (LAYER 41) — 사진 + 걸어가는 길. 주소로는 칸을 못 찾아서 손님에게 이 블록을 보낸다.
 // /layer41/parking 으로 열면 이 블록(#lot)까지 바로 내려간다 (맨 아래 주소 처리).
-// 넓은 화면은 사진 왼쪽 · 제목과 길 안내 오른쪽, 휴대폰은 제목 → 사진(정사각으로 잘라) → 길 안내 (CSS).
-// 링크로 열었을 때 무엇의 사진인지 먼저 읽히게 휴대폰에서도 제목이 사진 위에 온다. 사진을 누르면 원본 크기로 연다
+// 순서: 제목 · 거리 · 주소(복사) → 사진 → 약도 → 길 안내. 넓은 화면은 사진과 약도를 나란히, 휴대폰은 차례로 쌓는다 (CSS).
+// 링크로 열었을 때 무엇의 사진인지 먼저 읽히게 제목이 사진 위에 온다. 사진을 누르면 원본 크기로 연다
 function renderLot(lot) {
     const L = state.lang;
     const map = lot.map
         ? `<a class="lot-map" href="${esc(lot.map)}" target="_blank" rel="noopener">${t('lot_map')} ↗</a>` : '';
-    return `<div class="gd-lot" id="lot">`
-        + `<div class="lot-head"><h5>${esc(lot.title[L])}</h5><p class="lot-meta">${esc(lot.meta[L])}</p></div>`
+    const addr = lot.addr
+        ? `<p class="lot-addr"><span>${esc(lot.addr)}</span><button class="copy" data-copy="${esc(lot.addr)}">${t('copy')}</button></p>` : '';
+    return `<div class="gd-lot${lot.sketch ? ' has-sketch' : ''}" id="lot">`
+        + `<div class="lot-head"><h5>${esc(lot.title[L])}</h5><p class="lot-meta">${esc(lot.meta[L])}</p>${addr}</div>`
         + `<a class="lot-photo" href="${lot.photo}" target="_blank" rel="noopener" aria-label="${esc(t('lot_zoom'))}">`
         + `<img src="${lot.photo}" width="${lot.w}" height="${lot.h}" alt="${esc(lot.alt[L])}"></a>`
+        + (lot.sketch ? renderSketch(lot.sketch) : '')
         + `<div class="lot-body"><ol class="lot-steps">${lot.steps[L].map(s => `<li>${esc(s)}</li>`).join('')}</ol>`
         + map
         + `<div class="gd-fine"><p>${esc(lot.note[L])}</p></div></div></div>`;
+}
+
+// 약도 (info.js lot.sketch) — 회색 길 · 검정 걷는 길 · 번호(길 안내 1 · 2 · 3이 시작되는 곳) · 도착(P).
+// 좌표는 지도 화면 픽셀 그대로라 viewBox 로 잘라 보여 준다. 글씨 크기는 이 좌표 단위 (CSS .lot-sketch)
+function renderSketch(sk) {
+    const L = state.lang;
+    const [x, y, w, h] = sk.box;
+    const pts = sk.route;
+    const [ex, ey] = pts[pts.length - 1];
+    const road = sk.roads.map(r => `<path class="sk-road" d="${r.d}" stroke-width="${r.w}"/>`).join('');
+    const names = sk.roads.map(r =>
+        `<text class="sk-name" text-anchor="middle" transform="translate(${r.at[0]} ${r.at[1]}) rotate(${r.rot})">${esc(r.name[L])}</text>`).join('');
+    const places = sk.places.map(p => `<text class="sk-place">${p.t.map((l, i) =>
+        `<tspan x="${p.at[0]}" ${i ? 'dy="1.15em"' : `y="${p.at[1]}"`}>${esc(l)}</tspan>`).join('')}</text>`).join('');
+    const steps = pts.slice(0, -1).map(([px, py], i) =>
+        `<g class="sk-step" transform="translate(${px} ${py})"><circle r="36"/><text text-anchor="middle" dy="0.36em">${i + 1}</text></g>`).join('');
+    return `<svg class="lot-sketch" viewBox="${x} ${y} ${w} ${h}" role="img" aria-label="${esc(sk.alt[L])}">`
+        + `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="sk-bg"/>`
+        + road + names + places
+        + `<polyline class="sk-route" points="${pts.map(p => p.join(',')).join(' ')}"/>`
+        + `<text class="sk-label" x="${pts[0][0] - 54}" y="${pts[0][1]}" dy="0.36em" text-anchor="end">${esc(sk.start)}</text>`
+        + steps
+        + `<g class="sk-end" transform="translate(${ex} ${ey})"><rect x="-36" y="-36" width="72" height="72" rx="10"/>`
+        + `<text text-anchor="middle" dy="0.36em">P</text></g>`
+        + `<text class="sk-label" x="${ex}" y="${ey + 100}" text-anchor="middle">${esc(sk.end[L])}</text>`
+        + `<g class="sk-north" transform="translate(${x + w - 70} ${y + 70})"><path d="M0 -34 L16 6 L-16 6 Z"/>`
+        + `<text text-anchor="middle" y="52">N</text></g>`
+        + '</svg>';
 }
 
 // 주차 줄 가운데 '1F + 2F : 2대' 처럼 짧은 '구분 : 대수' 줄

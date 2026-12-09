@@ -185,9 +185,11 @@ const LAYER_INFO = (() => {
             // (열면 이 블록까지 바로 내려간다 — app.js renderLot).
             // 거리 · 시간은 허준성 실측(2026-12-07, 224.7m · 도보 3분, 75 + 135 + 15m).
             // map: 칸 위치에 핀을 찍은 지도 공유 링크가 생기면 넣는다 — 넣으면 '지도에서 보기' 버튼이 생긴다
+            // addr: 복사 버튼이 붙는 주소. 필지 전체의 주소라 근처까지만 데려간다 (note 참고). 영어 화면에서도 한국어
             lot: {
                 photo: '/parking/layer41.jpg', w: 1080, h: 1440,
                 map: null,
+                addr: '서울 성동구 광나루로6길 15',
                 title: { ko: '야외 지정 주차장', en: 'Reserved outdoor parking' },
                 meta: { ko: '지정 1 · 2 · 3 — 스튜디오에서 약 220m, 도보 3분', en: 'Bays 1, 2, 3 — about 220m, a 3-minute walk from the studio' },
                 alt: { ko: '흰 건물 벽 앞, 바닥에 지정 1 · 2 · 3이 쓰인 주차 칸과 고깔', en: 'Parking bays marked 1, 2, 3 on the ground in front of a white building wall, with traffic cones' },
@@ -204,8 +206,32 @@ const LAYER_INFO = (() => {
                     ],
                 },
                 note: {
-                    ko: '*\'광나루로6길 15\'를 지도 앱에 검색하면 큰 필지의 반대쪽 끝으로 안내됩니다. 사진과 위 길 안내를 따라와 주세요.',
-                    en: '*Searching \'광나루로6길 15\' in a map app takes you to the far corner of a large lot. Please follow the photo and directions above instead.',
+                    ko: '*위 주소는 큰 필지 전체의 주소라 지도 앱에서는 반대쪽 끝으로 안내됩니다. 근처에 오신 뒤에는 사진과 약도를 따라와 주세요.',
+                    en: '*The address above covers a large lot, so map apps point to its far corner. Once you are nearby, please follow the photo and the map.',
+                },
+                // 약도 — 허준성 님이 네이버 지도에서 거리를 잰 화면(인계 사진 4, 1960×1885)의 좌표를 그대로 옮겨
+                // 길과 걷는 길만 다시 그렸다. 지도 화면을 그대로 싣지 않으려는 것. 북쪽이 위.
+                // route: 41 앞 → 큰길 앞 → 길이 꺾이는 곳 → 지정 칸. 마지막을 뺀 점마다 길 안내 번호(1 · 2 · 3)가 붙는다.
+                // roads[].at · rot: 길 이름을 놓을 자리와 기울기(길 방향), places: 회색 건물 이름(줄 단위)
+                sketch: {
+                    box: [40, 330, 1560, 1230],
+                    roads: [
+                        { d: 'M40 351 L1600 594', w: 64, name: { ko: '광나루로', en: 'Gwangnaru-ro' }, at: [1180, 478], rot: 8.86 },
+                        { d: 'M56 1560 L712 474', w: 40, name: { ko: '아차산로9길', en: 'Achasan-ro 9-gil' }, at: [514, 728], rot: -58.86 },
+                        { d: 'M712 470 L1233 1388 L1700 1518', w: 40, name: { ko: '광나루로6길', en: 'Gwangnaru-ro 6-gil' }, at: [905, 970], rot: 60.42 },
+                    ],
+                    route: [[397, 996], [697, 500], [1233, 1388], [1338, 1423]],
+                    places: [
+                        { t: ['이마트24'], at: [982, 880] },
+                        { t: ['덕성타운'], at: [1102, 1090] },
+                        { t: ['한국SGI', '성동문화회관'], at: [1195, 1235] },
+                    ],
+                    start: 'LAYER 41',
+                    end: { ko: '지정 1 · 2 · 3', en: 'Bays 1, 2, 3' },
+                    alt: {
+                        ko: '약도: 스튜디오 앞 아차산로9길을 따라 큰길 쪽으로, 큰길 앞에서 광나루로6길로 꺾어 내려가, 길이 꺾이는 곳 바로 지나 지정 1 · 2 · 3',
+                        en: 'Map: from the studio up Achasan-ro 9-gil, turn onto Gwangnaru-ro 6-gil just before the main road, and the bays are just past the bend',
+                    },
                 },
             },
             paid: [
