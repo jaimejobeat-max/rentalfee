@@ -1000,16 +1000,25 @@ input:focus-visible {
     padding-top: var(--sp-l);
     border-top: 1px solid var(--line);
     scroll-margin-top: calc(var(--header-h) + var(--sp-m));
-    container-type: inline-size;
 }
 
 /* 약도가 있으면: 제목 줄은 위에 길게, 그 아래 사진 · 약도를 나란히, 길 안내는 맨 아래.
-   두 칸 폭은 사진(3:4)과 약도의 가로:세로 비율대로 나눠 높이가 같다 (--lot-cols, app.js renderLot) */
+   두 칸 폭은 사진(3:4)과 약도의 가로:세로 비율대로 나눠 높이가 같다 (--lot-cols, app.js renderLot).
+   간격은 가까운 것부터: 사진 – 약도 12(한 쌍으로 읽히게) < 제목 – 그림 16 < 그림 – 길 안내 24 */
 .gd-lot.has-sketch {
     grid-template-columns: var(--lot-cols, minmax(0, 240px) minmax(0, 1fr));
     grid-template-rows: none;
     grid-template-areas: "head head" "photo map" "body body";
-    row-gap: var(--sp-m);
+    gap: 0 var(--sp-s);
+}
+
+.gd-lot.has-sketch .lot-photo,
+.gd-lot.has-sketch .lot-sketch {
+    margin-top: var(--sp-m);
+}
+
+.gd-lot.has-sketch .lot-body {
+    margin-top: var(--sp-l);
 }
 
 .lot-head {
@@ -1052,15 +1061,17 @@ input:focus-visible {
     font-weight: var(--w-mid);
 }
 
-/* 걷는 길 — 번호(1 · 2 · 3)를 왼쪽에 매달아, 줄이 바뀌어도 글 왼쪽 끝이 맞게 */
+/* 걷는 길 — 번호(1 · 2 · 3)를 왼쪽에 매달아, 줄이 바뀌어도 글 왼쪽 끝이 맞게.
+   본문 줄과 같이 한 줄 40자 안팎(40em)에서 끊고, 번호 칸은 간격 단계(24)로 */
 .lot-steps {
+    max-width: 40em;
     list-style: none;
     counter-reset: step;
 }
 
 .lot-steps li {
     position: relative;
-    padding-left: 1.5em;
+    padding-left: var(--sp-l);
     text-wrap: pretty;
     counter-increment: step;
 }
@@ -1089,14 +1100,25 @@ input:focus-visible {
     color: var(--grey);
 }
 
-/* 약도 — 흰 종이 위에 회색 길 · 검정 걷는 길. 글씨 크기는 지도 좌표 단위라 화면에서는 약 1/4로 줄어든다
-   (넓은 화면 약 14px, 휴대폰 약 11px) */
+/* 약도 — 흰 종이 위에 회색 길 · 검정 걷는 길. 길은 칸 폭에 맞춰 줄고 늘지만, 글씨 · 번호(.sk-k 덩이)와
+   걷는 길 굵기는 화면에서 늘 같은 크기다 (app.js renderSketch). 글씨는 사이트 가장 작은 단계 13px · 자간 0,
+   길 이름과 건물은 회색 보통, 출발 · 도착 이름은 검정 굵게 */
 .lot-sketch {
+    --sk: 3.8;   /* 화면 1px = 지도 좌표 몇 단위 — 앱이 폭을 재서 덮어쓴다. 이 값은 재기 전 잠깐 쓰는 넓은 화면 근삿값 */
     grid-area: map;
     display: block;
     width: 100%;
     height: auto;
     font-family: var(--sans);
+}
+
+.sk-k {
+    transform: scale(var(--sk));
+}
+
+.lot-sketch text {
+    font-size: 13px;
+    letter-spacing: 0;
 }
 
 .sk-bg {
@@ -1112,66 +1134,36 @@ input:focus-visible {
 .sk-route {
     fill: none;
     stroke: var(--black);
-    stroke-width: 10;
+    stroke-width: 3px;
     stroke-linejoin: round;
     stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
 }
 
 .sk-name,
-.sk-place {
-    font-size: 48px;
-    letter-spacing: -0.01em;
+.sk-place,
+.sk-north {
     fill: var(--grey);
 }
 
-.sk-place {
-    font-size: 44px;
-}
-
 .sk-label {
-    font-size: 50px;
     font-weight: var(--w);
-    letter-spacing: -0.01em;
     fill: var(--black);
 }
 
-.sk-step circle,
-.sk-end rect {
+.sk-k circle,
+.sk-k rect {
     fill: var(--black);
 }
 
-.sk-step text,
-.sk-end text {
-    font-size: 44px;
+.sk-n {
     font-weight: var(--w);
     fill: var(--white);
     font-variant-numeric: tabular-nums;
 }
 
-.sk-north path {
+.sk-arrow {
     fill: var(--grey);
-}
-
-.sk-north text {
-    font-size: 36px;
-    font-weight: var(--w);
-    fill: var(--grey);
-}
-
-/* 블록이 좁으면(휴대폰, 1024px 안팎의 두 칸 화면) 약도가 약 1/4.5로 줄어 글씨를 한 단계 키운다 — 화면에서 약 11–13px.
-   화면 폭이 아니라 블록 폭으로 정한다: 넓은 화면이라도 칸이 좁으면 약도가 휴대폰만큼 작아진다 */
-@container (max-width: 600px) {
-    .sk-name {
-        font-size: 56px;
-    }
-
-    .sk-place {
-        font-size: 52px;
-    }
-
-    .sk-label {
-        font-size: 56px;
-    }
 }
 
 /* 지점 카드 — 안내 화면 오른쪽, 견적서와 같은 흰 종이(넓은 화면에서만, 아래 900px 규칙).
@@ -1608,6 +1600,11 @@ input:focus-visible {
     .gd-lot.has-sketch {
         grid-template-columns: minmax(0, 1fr);
         grid-template-areas: "head" "photo" "map" "body";
+    }
+
+    /* 위아래로 쌓여도 사진 – 약도는 한 쌍(12) */
+    .gd-lot.has-sketch .lot-sketch {
+        margin-top: var(--sp-s);
     }
 
     .lot-photo img {

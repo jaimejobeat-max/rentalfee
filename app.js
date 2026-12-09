@@ -1083,6 +1083,9 @@ function renderInfo() {
         <span class="info-links">${pdf}<a href="/${STUDIO_SLUGS[state.studio]}" data-goto="sheet">${t('info_fee')} →</a></span></div>`
         + section('02', esc(t('info_g1')), '', `<div class="gd-list">${g1}</div>`)
         + section('03', esc(t('info_g2')), '', `<div class="gd-list">${g2}</div>`);
+    sketchFit.disconnect();
+    const sketch = els.infoBody.querySelector('.lot-sketch');
+    if (sketch) sketchFit.observe(sketch);
     renderSpot(info, addrHtml);
 }
 
@@ -1110,32 +1113,42 @@ function renderLot(lot) {
 }
 
 // 약도 (info.js lot.sketch) — 회색 길 · 검정 걷는 길 · 번호(길 안내 1 · 2 · 3이 시작되는 곳) · 도착(P).
-// 좌표는 지도 화면 픽셀 그대로라 viewBox 로 잘라 보여 준다. 글씨 크기는 이 좌표 단위 (CSS .lot-sketch)
+// 길은 지도 좌표(지도 화면 픽셀)로 그려 칸 폭에 맞춰 줄고 늘지만, 글씨 · 번호 · 걷는 길 굵기는 화면에서 늘 같은 크기다:
+// 글씨와 번호는 지도 위 한 점에 붙인 덩이(.sk-k) 안에 화면 px 로 그리고, 그 덩이를 --sk 배(화면 1px 이 지도 좌표로
+// 몇 단위인지, sketchFit 이 잰다)로 키운다. 그래서 글씨는 폭과 상관없이 사이트 가장 작은 단계(13px)다
 function renderSketch(sk) {
     const L = state.lang;
     const [x, y, w, h] = sk.box;
     const pts = sk.route;
     const [ex, ey] = pts[pts.length - 1];
+    const at = (px, py, inner, rot = 0) =>
+        `<g transform="translate(${px} ${py})${rot ? ` rotate(${rot})` : ''}"><g class="sk-k">${inner}</g></g>`;
+    const mark = n => `<circle r="9"/><text class="sk-n" text-anchor="middle" dy="0.35em">${n}</text>`;
     const road = sk.roads.map(r => `<path class="sk-road" d="${r.d}" stroke-width="${r.w}"/>`).join('');
     const names = sk.roads.map(r =>
-        `<text class="sk-name" text-anchor="middle" transform="translate(${r.at[0]} ${r.at[1]}) rotate(${r.rot})">${esc(r.name[L])}</text>`).join('');
-    const places = sk.places.map(p => `<text class="sk-place">${p.t.map((l, i) =>
-        `<tspan x="${p.at[0]}" ${i ? 'dy="1.15em"' : `y="${p.at[1]}"`}>${esc(l)}</tspan>`).join('')}</text>`).join('');
-    const steps = pts.slice(0, -1).map(([px, py], i) =>
-        `<g class="sk-step" transform="translate(${px} ${py})"><circle r="36"/><text text-anchor="middle" dy="0.36em">${i + 1}</text></g>`).join('');
+        at(r.at[0], r.at[1], `<text class="sk-name" text-anchor="middle">${esc(r.name[L])}</text>`, r.rot)).join('');
+    const places = sk.places.map(p => at(p.at[0], p.at[1], `<text class="sk-place">${esc(p.t)}</text>`)).join('');
+    // 출발 번호 왼쪽에 지점 이름, 도착(P) 아래에 칸 이름 — 번호 반지름 9 + 6px 띄움
+    const steps = pts.slice(0, -1).map(([px, py], i) => at(px, py, mark(i + 1)
+        + (i === 0 ? `<text class="sk-label" x="-15" dy="0.35em" text-anchor="end">${esc(sk.start)}</text>` : ''))).join('');
+    const end = at(ex, ey, '<rect x="-9" y="-9" width="18" height="18" rx="3"/>'
+        + '<text class="sk-n" text-anchor="middle" dy="0.35em">P</text>'
+        + `<text class="sk-label" y="26" text-anchor="middle">${esc(sk.end[L])}</text>`);
+    // 북쪽 표시 — 오른쪽 위 모서리에서 화면 18px 안쪽
+    const north = at(x + w, y, '<path class="sk-arrow" d="M-18 8 L-13.5 18 L-22.5 18 Z"/>'
+        + '<text class="sk-north" x="-18" y="33" text-anchor="middle">N</text>');
     return `<svg class="lot-sketch" viewBox="${x} ${y} ${w} ${h}" role="img" aria-label="${esc(sk.alt[L])}">`
-        + `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="sk-bg"/>`
-        + road + names + places
+        + `<rect class="sk-bg" x="${x}" y="${y}" width="${w}" height="${h}"/>`
+        + road
         + `<polyline class="sk-route" points="${pts.map(p => p.join(',')).join(' ')}"/>`
-        + `<text class="sk-label" x="${pts[0][0] - 54}" y="${pts[0][1]}" dy="0.36em" text-anchor="end">${esc(sk.start)}</text>`
-        + steps
-        + `<g class="sk-end" transform="translate(${ex} ${ey})"><rect x="-36" y="-36" width="72" height="72" rx="10"/>`
-        + `<text text-anchor="middle" dy="0.36em">P</text></g>`
-        + `<text class="sk-label" x="${ex}" y="${ey + 100}" text-anchor="middle">${esc(sk.end[L])}</text>`
-        + `<g class="sk-north" transform="translate(${x + w - 70} ${y + 70})"><path d="M0 -34 L16 6 L-16 6 Z"/>`
-        + `<text text-anchor="middle" y="52">N</text></g>`
+        + names + places + steps + end + north
         + '</svg>';
 }
+
+// 약도의 지금 폭을 재서 --sk(화면 1px = 지도 좌표 몇 단위)를 넣는다. 화면 폭이 바뀌거나 다시 그릴 때마다
+const sketchFit = new ResizeObserver(entries => entries.forEach(({ target, contentRect }) => {
+    if (contentRect.width) target.style.setProperty('--sk', (target.viewBox.baseVal.width / contentRect.width).toFixed(4));
+}));
 
 // 주차 줄 가운데 '1F + 2F : 2대' 처럼 짧은 '구분 : 대수' 줄
 const PARK_STAT = /^([^*:][^:]*?)\s*:\s*(.{1,14})$/;
