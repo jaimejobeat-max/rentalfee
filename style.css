@@ -1000,10 +1000,13 @@ input:focus-visible {
     padding-top: var(--sp-l);
     border-top: 1px solid var(--line);
     scroll-margin-top: calc(var(--header-h) + var(--sp-m));
+    container-type: inline-size;
 }
 
-/* 약도가 있으면: 제목 줄은 위에 길게, 그 아래 사진 · 약도를 나란히, 길 안내는 맨 아래 */
+/* 약도가 있으면: 제목 줄은 위에 길게, 그 아래 사진 · 약도를 나란히, 길 안내는 맨 아래.
+   두 칸 폭은 사진(3:4)과 약도의 가로:세로 비율대로 나눠 높이가 같다 (--lot-cols, app.js renderLot) */
 .gd-lot.has-sketch {
+    grid-template-columns: var(--lot-cols, minmax(0, 240px) minmax(0, 1fr));
     grid-template-rows: none;
     grid-template-areas: "head head" "photo map" "body body";
     row-gap: var(--sp-m);
@@ -1153,6 +1156,22 @@ input:focus-visible {
     font-size: 36px;
     font-weight: var(--w);
     fill: var(--grey);
+}
+
+/* 블록이 좁으면(휴대폰, 1024px 안팎의 두 칸 화면) 약도가 약 1/4.5로 줄어 글씨를 한 단계 키운다 — 화면에서 약 11–13px.
+   화면 폭이 아니라 블록 폭으로 정한다: 넓은 화면이라도 칸이 좁으면 약도가 휴대폰만큼 작아진다 */
+@container (max-width: 600px) {
+    .sk-name {
+        font-size: 56px;
+    }
+
+    .sk-place {
+        font-size: 52px;
+    }
+
+    .sk-label {
+        font-size: 56px;
+    }
 }
 
 /* 지점 카드 — 안내 화면 오른쪽, 견적서와 같은 흰 종이(넓은 화면에서만, 아래 900px 규칙).
@@ -1587,20 +1606,8 @@ input:focus-visible {
     }
 
     .gd-lot.has-sketch {
+        grid-template-columns: minmax(0, 1fr);
         grid-template-areas: "head" "photo" "map" "body";
-    }
-
-    /* 휴대폰은 약도가 좁아(약 1/4.5배) 글씨를 한 단계 키운다 — 화면에서 약 11–13px */
-    .sk-name {
-        font-size: 56px;
-    }
-
-    .sk-place {
-        font-size: 52px;
-    }
-
-    .sk-label {
-        font-size: 56px;
     }
 
     .lot-photo img {

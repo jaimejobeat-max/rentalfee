@@ -1096,7 +1096,10 @@ function renderLot(lot) {
         ? `<a class="lot-map" href="${esc(lot.map)}" target="_blank" rel="noopener">${t('lot_map')} ↗</a>` : '';
     const addr = lot.addr
         ? `<p class="lot-addr"><span>${esc(lot.addr)}</span><button class="copy" data-copy="${esc(lot.addr)}">${t('copy')}</button></p>` : '';
-    return `<div class="gd-lot${lot.sketch ? ' has-sketch' : ''}" id="lot">`
+    // 사진과 약도를 나란히 둘 때 두 칸 폭을 각 그림의 가로:세로 비율대로 나눠, 화면 폭이 바뀌어도 높이가 같게 한다
+    const sk = lot.sketch;
+    const cols = sk ? ` style="--lot-cols: minmax(0, ${(100 * lot.w / lot.h).toFixed(2)}fr) minmax(0, ${(100 * sk.box[2] / sk.box[3]).toFixed(2)}fr)"` : '';
+    return `<div class="gd-lot${sk ? ' has-sketch' : ''}" id="lot"${cols}>`
         + `<div class="lot-head"><h5>${esc(lot.title[L])}</h5><p class="lot-meta">${esc(lot.meta[L])}</p>${addr}</div>`
         + `<a class="lot-photo" href="${lot.photo}" target="_blank" rel="noopener" aria-label="${esc(t('lot_zoom'))}">`
         + `<img src="${lot.photo}" width="${lot.w}" height="${lot.h}" alt="${esc(lot.alt[L])}"></a>`
