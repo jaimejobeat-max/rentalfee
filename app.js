@@ -20,6 +20,7 @@ const I18N = {
         info_h: { address: '주소', access: '찾아오시는 길', parking: '주차 가능 대수', paid: '유료 주차장', generator: '발전차', power: '전력' },
         info_pw: { total: '총 전력', usable: '가용 전력', approx: v => `약 ${v}` },
         info_pk_cols: ['주차장', '거리', '주소', '운영 · 요금'],
+        lot_map: '지도에서 보기', lot_zoom: '사진 크게 보기',
         info_paid_note: '', copy: '복사', copied: '복사됨',
         note_part: '가구 촬영 혹은 차량 내부 진입 시 별도 금액 협의',
         type_photo: '사진', type_video: '영상',
@@ -92,6 +93,7 @@ const I18N = {
         info_h: { address: 'Address', access: 'Getting here', parking: 'Parking', paid: 'Paid parking nearby', generator: 'Generator truck', power: 'Power' },
         info_pw: { total: 'Total power', usable: 'Usable power', approx: v => `~${v}` },
         info_pk_cols: ['Car park', 'Distance', 'Address', 'Hours · rate'],
+        lot_map: 'Open in a map', lot_zoom: 'View larger photo',
         info_paid_note: '*Names and addresses are kept in Korean so you can paste them into a map app.', copy: 'Copy', copied: 'Copied',
         note_part: 'Furniture shoots or vehicle access are priced separately',
         type_photo: 'Photo', type_video: 'Video',
@@ -1035,12 +1037,13 @@ function renderInfo() {
     // 큰 숫자 칸 — 이름(작게) 위에 값(크게)
     const stats = arr => arr.length ? `<div class="gd-stats">${arr.map(([k, v]) =>
         `<div class="gd-stat"><span>${esc(k)}</span><b>${v}</b></div>`).join('')}</div>` : '';
-    const lines = (arr, statRe) => {
+    // extra: 본문과 주석 사이에 끼울 덩이 (주차 칸의 야외 지정 주차장)
+    const lines = (arr, statRe, extra = '') => {
         const main = arr.filter(l => !isFine(l));
         // '1F + 2F : 2대' 처럼 짧은 '구분 : 대수' 줄은 큰 숫자 칸으로 뽑는다
         const st = statRe ? main.map(l => l.match(statRe)).filter(Boolean) : [];
         const rest = statRe ? main.filter(l => !statRe.test(l)) : main;
-        return stats(st.map(m => [m[1], esc(m[2])])) + prose(rest) + fineBlock(arr.filter(isFine));
+        return stats(st.map(m => [m[1], esc(m[2])])) + prose(rest) + extra + fineBlock(arr.filter(isFine));
     };
 
     // 주소 — 지금 언어의 주소를 크게, 다른 언어는 그 아래 작게. 둘 다 복사할 수 있다
@@ -1068,7 +1071,7 @@ function renderInfo() {
         }).join('')}</dl>`);
 
     const g1 = item('address', address) + item('access', lines(info.access[L]))
-        + item('parking', lines(info.parking[L], PARK_STAT)) + item('paid', paid);
+        + item('parking', lines(info.parking[L], PARK_STAT, info.lot ? renderLot(info.lot) : '')) + item('paid', paid);
     const g2 = item('generator', lines(info.generator[L]))
         + (power ? item('power', power) : '');
 
@@ -1081,6 +1084,23 @@ function renderInfo() {
         + section('02', esc(t('info_g1')), '', `<div class="gd-list">${g1}</div>`)
         + section('03', esc(t('info_g2')), '', `<div class="gd-list">${g2}</div>`);
     renderSpot(info, addrHtml);
+}
+
+// 야외 지정 주차장 (LAYER 41) — 사진 + 걸어가는 길. 주소로는 칸을 못 찾아서 손님에게 이 블록을 보낸다.
+// /layer41/parking 으로 열면 이 블록(#lot)까지 바로 내려간다 (맨 아래 주소 처리).
+// 넓은 화면은 사진 왼쪽 · 제목과 길 안내 오른쪽, 휴대폰은 제목 → 사진(정사각으로 잘라) → 길 안내 (CSS).
+// 링크로 열었을 때 무엇의 사진인지 먼저 읽히게 휴대폰에서도 제목이 사진 위에 온다. 사진을 누르면 원본 크기로 연다
+function renderLot(lot) {
+    const L = state.lang;
+    const map = lot.map
+        ? `<a class="lot-map" href="${esc(lot.map)}" target="_blank" rel="noopener">${t('lot_map')} ↗</a>` : '';
+    return `<div class="gd-lot" id="lot">`
+        + `<div class="lot-head"><h5>${esc(lot.title[L])}</h5><p class="lot-meta">${esc(lot.meta[L])}</p></div>`
+        + `<a class="lot-photo" href="${lot.photo}" target="_blank" rel="noopener" aria-label="${esc(t('lot_zoom'))}">`
+        + `<img src="${lot.photo}" width="${lot.w}" height="${lot.h}" alt="${esc(lot.alt[L])}"></a>`
+        + `<div class="lot-body"><ol class="lot-steps">${lot.steps[L].map(s => `<li>${esc(s)}</li>`).join('')}</ol>`
+        + map
+        + `<div class="gd-fine"><p>${esc(lot.note[L])}</p></div></div></div>`;
 }
 
 // 주차 줄 가운데 '1F + 2F : 2대' 처럼 짧은 '구분 : 대수' 줄
@@ -1389,7 +1409,16 @@ if (slugStudio) {
     state.part = partsOf(slugStudio)[0];
     pickPart();
     renderParts();
-    setView(seg1 === 'info' ? 'info' : 'sheet');
+    setView(seg1 === 'info' || seg1 === 'parking' ? 'info' : 'sheet');
+    // /layer41/parking — 예약 문자 · 채널톡에 붙이는 주차 안내 주소. 안내 화면을 열고 지정 주차장(#lot)까지,
+    // 없는 지점은 주차 칸까지 내려간다. 글꼴이 늦게 들어와 줄 높이가 바뀌면 한 번 더 맞춘다
+    if (seg1 === 'parking') {
+        history.replaceState(null, '', `/${seg0}/parking${location.search}`);
+        const toParking = () => (document.getElementById('lot')
+            || els.infoBody.querySelector('[data-k="parking"]'))?.scrollIntoView({ block: 'start' });
+        toParking();
+        if (document.fonts) document.fonts.ready.then(toParking);
+    }
 } else if (location.hash === '#sheet') {
     setView('sheet');
 }

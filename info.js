@@ -180,6 +180,34 @@ const LAYER_INFO = (() => {
                     '**1 car beside the building and 2 passenger cars inside through the 1F shutter door. We also have 3 reserved outdoor bays about 200m away (광나루로 6길 15 / bays 1, 2, 3).',
                 ],
             },
+            // 야외 지정 주차장 — 주소(광나루로6길 15)를 지도에 치면 큰 필지의 반대쪽 끝으로 안내돼서,
+            // 사진과 걸어가는 길을 주차 칸 안에 따로 보여 준다. 예약 문자 · 채널톡에는 /layer41/parking 을 보낸다
+            // (열면 이 블록까지 바로 내려간다 — app.js renderLot).
+            // 거리 · 시간은 허준성 실측(2026-12-07, 224.7m · 도보 3분, 75 + 135 + 15m).
+            // map: 칸 위치에 핀을 찍은 지도 공유 링크가 생기면 넣는다 — 넣으면 '지도에서 보기' 버튼이 생긴다
+            lot: {
+                photo: '/parking/layer41.jpg', w: 1080, h: 1440,
+                map: null,
+                title: { ko: '야외 지정 주차장', en: 'Reserved outdoor parking' },
+                meta: { ko: '지정 1 · 2 · 3 — 스튜디오에서 약 220m, 도보 3분', en: 'Bays 1, 2, 3 — about 220m, a 3-minute walk from the studio' },
+                alt: { ko: '흰 건물 벽 앞, 바닥에 지정 1 · 2 · 3이 쓰인 주차 칸과 고깔', en: 'Parking bays marked 1, 2, 3 on the ground in front of a white building wall, with traffic cones' },
+                steps: {
+                    ko: [
+                        '스튜디오 앞 아차산로9길을 따라 큰길(광나루로) 쪽으로 75m 걷습니다.',
+                        '큰길에 닿기 직전, 오른쪽으로 크게 꺾어 광나루로6길로 135m 내려갑니다. 이마트24 · 덕성타운 · 한국SGI 성동문화회관을 지납니다.',
+                        '길이 왼쪽으로 꺾이는 곳에서 15m 더 가면, 흰 건물 벽 앞 바닥에 노란 글씨로 \'지정 1 · 2 · 3\'이 쓰여 있습니다.',
+                    ],
+                    en: [
+                        'From the studio, walk 75m along Achasan-ro 9-gil towards the main road (Gwangnaru-ro).',
+                        'Just before the main road, turn sharply right onto Gwangnaru-ro 6-gil and walk 135m down, past 이마트24, 덕성타운 and 한국SGI 성동문화회관.',
+                        'Where the road bends left, go 15m more. The bays are marked in yellow on the ground (지정 1, 2, 3) in front of a white building wall.',
+                    ],
+                },
+                note: {
+                    ko: '*\'광나루로6길 15\'를 지도 앱에 검색하면 큰 필지의 반대쪽 끝으로 안내됩니다. 사진과 위 길 안내를 따라와 주세요.',
+                    en: '*Searching \'광나루로6길 15\' in a map app takes you to the far corner of a large lot. Please follow the photo and directions above instead.',
+                },
+            },
             paid: [
                 { name: 'KT 성수분국 노상공영주차장', dist: '252m', addr: '서울 성동구 성수동2가 280-50', note: HOURS.kt },
                 { name: '성수에이팩센터', dist: '422m', addr: '서울 성동구 성수동2가 289-5', note: HOURS.all },
