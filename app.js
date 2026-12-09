@@ -1022,8 +1022,8 @@ function renderInfo() {
     els.vStudioInfo.textContent = studioName(state.studio);
 
     const copyBtn = text => `<button class="copy" data-copy="${esc(text)}">${t('copy')}</button>`;
-    const item = (key, body) =>
-        `<div class="gd-item" data-k="${key}"><h4>${H[key]}</h4><div class="gd-b">${body}</div></div>`;
+    const item = (key, body, title = H[key]) =>
+        `<div class="gd-item" data-k="${key}"><h4>${title}</h4><div class="gd-b">${body}</div></div>`;
 
     // 본문과 주석 나누기 — 여러 지점에 같이 붙는 당부(INFO_FINE)와 괄호 보충은 회색 주석으로 맨 아래에,
     // 나머지는 지점마다 다른 정보라 검정 본문으로. 본문 앞의 * · ** 는 원본 인쇄물의 관례라 화면에서는 뗀다
@@ -1037,13 +1037,12 @@ function renderInfo() {
     // 큰 숫자 칸 — 이름(작게) 위에 값(크게)
     const stats = arr => arr.length ? `<div class="gd-stats">${arr.map(([k, v]) =>
         `<div class="gd-stat"><span>${esc(k)}</span><b>${v}</b></div>`).join('')}</div>` : '';
-    // extra: 본문과 주석 사이에 끼울 덩이 (주차 칸의 야외 지정 주차장)
-    const lines = (arr, statRe, extra = '') => {
+    const lines = (arr, statRe) => {
         const main = arr.filter(l => !isFine(l));
         // '1F + 2F : 2대' 처럼 짧은 '구분 : 대수' 줄은 큰 숫자 칸으로 뽑는다
         const st = statRe ? main.map(l => l.match(statRe)).filter(Boolean) : [];
         const rest = statRe ? main.filter(l => !statRe.test(l)) : main;
-        return stats(st.map(m => [m[1], esc(m[2])])) + prose(rest) + extra + fineBlock(arr.filter(isFine));
+        return stats(st.map(m => [m[1], esc(m[2])])) + prose(rest) + fineBlock(arr.filter(isFine));
     };
 
     // 주소 — 지금 언어의 주소를 크게, 다른 언어는 그 아래 작게. 둘 다 복사할 수 있다
@@ -1071,7 +1070,9 @@ function renderInfo() {
         }).join('')}</dl>`);
 
     const g1 = item('address', address) + item('access', lines(info.access[L]))
-        + item('parking', lines(info.parking[L], PARK_STAT, info.lot ? renderLot(info.lot) : '')) + item('paid', paid);
+        + item('parking', lines(info.parking[L], PARK_STAT))
+        + (info.lot ? item('lot', renderLot(info.lot), esc(info.lot.title[L])) : '')
+        + item('paid', paid);
     const g2 = item('generator', lines(info.generator[L]))
         + (power ? item('power', power) : '');
 
@@ -1090,9 +1091,10 @@ function renderInfo() {
 }
 
 // 야외 지정 주차장 (LAYER 41) — 사진 + 걸어가는 길. 주소로는 칸을 못 찾아서 손님에게 이 블록을 보낸다.
-// /layer41/parking 으로 열면 이 블록(#lot)까지 바로 내려간다 (맨 아래 주소 처리).
-// 순서: 제목 · 거리 · 주소(복사) → 사진 → 약도 → 길 안내. 넓은 화면은 사진과 약도를 나란히, 휴대폰은 차례로 쌓는다 (CSS).
-// 링크로 열었을 때 무엇의 사진인지 먼저 읽히게 제목이 사진 위에 온다. 사진을 누르면 원본 크기로 연다
+// /layer41/parking 으로 열면 이 항목(data-k="lot")까지 바로 내려간다 (맨 아래 주소 처리).
+// 안내 항목 하나(제목 = lot.title, '주차 가능 대수'와 '유료 주차장' 사이)의 본문을 만든다.
+// 순서: 칸 · 거리 → 주소(복사) → 사진 → 약도 → 길 안내. 넓은 화면은 사진과 약도를 나란히, 휴대폰은 차례로 쌓는다 (CSS).
+// 사진을 누르면 원본 크기로 연다
 function renderLot(lot) {
     const L = state.lang;
     const map = lot.map
@@ -1102,8 +1104,8 @@ function renderLot(lot) {
     // 사진과 약도를 나란히 둘 때 두 칸 폭을 각 그림의 가로:세로 비율대로 나눠, 화면 폭이 바뀌어도 높이가 같게 한다
     const sk = lot.sketch;
     const cols = sk ? ` style="--lot-cols: minmax(0, ${(100 * lot.w / lot.h).toFixed(2)}fr) minmax(0, ${(100 * sk.box[2] / sk.box[3]).toFixed(2)}fr)"` : '';
-    return `<div class="gd-lot${sk ? ' has-sketch' : ''}" id="lot"${cols}>`
-        + `<div class="lot-head"><h5>${esc(lot.title[L])}</h5><p class="lot-meta">${esc(lot.meta[L])}</p>${addr}</div>`
+    return `<div class="gd-lot${sk ? ' has-sketch' : ''}"${cols}>`
+        + `<div class="lot-head"><p>${esc(lot.meta[L])}</p>${addr}</div>`
         + `<a class="lot-photo" href="${lot.photo}" target="_blank" rel="noopener" aria-label="${esc(t('lot_zoom'))}">`
         + `<img src="${lot.photo}" width="${lot.w}" height="${lot.h}" alt="${esc(lot.alt[L])}"></a>`
         + (lot.sketch ? renderSketch(lot.sketch) : '')
@@ -1457,11 +1459,11 @@ if (slugStudio) {
     pickPart();
     renderParts();
     setView(seg1 === 'info' || seg1 === 'parking' ? 'info' : 'sheet');
-    // /layer41/parking — 예약 문자 · 채널톡에 붙이는 주차 안내 주소. 안내 화면을 열고 지정 주차장(#lot)까지,
+    // /layer41/parking — 예약 문자 · 채널톡에 붙이는 주차 안내 주소. 안내 화면을 열고 지정 주차장 항목(data-k="lot")까지,
     // 없는 지점은 주차 칸까지 내려간다. 글꼴이 늦게 들어와 줄 높이가 바뀌면 한 번 더 맞춘다
     if (seg1 === 'parking') {
         history.replaceState(null, '', `/${seg0}/parking${location.search}`);
-        const toParking = () => (document.getElementById('lot')
+        const toParking = () => (els.infoBody.querySelector('[data-k="lot"]')
             || els.infoBody.querySelector('[data-k="parking"]'))?.scrollIntoView({ block: 'start' });
         toParking();
         if (document.fonts) document.fonts.ready.then(toParking);
