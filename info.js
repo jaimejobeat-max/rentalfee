@@ -185,11 +185,12 @@ const LAYER_INFO = (() => {
             // (열면 이 블록까지 바로 내려간다 — app.js renderLot).
             // 거리 · 시간은 허준성 실측(2026-12-07, 224.7m · 도보 3분, 75 + 135 + 15m).
             // map: 칸 위치에 핀을 찍은 지도 공유 링크가 생기면 넣는다 — 넣으면 '지도에서 보기' 버튼이 생긴다
-            // addr: 복사 버튼이 붙는 주소. 필지 전체의 주소라 근처까지만 데려간다 (note 참고). 영어 화면에서도 한국어
+            // addr: [한국어, 영어] — 지점 주소(address)와 같은 짜임으로 크게 · 작게, 둘 다 복사. 필지 전체의 주소라
+            // 근처까지만 데려간다 (note 참고)
             lot: {
                 photo: '/parking/layer41.jpg', w: 1080, h: 1440,
                 map: null,
-                addr: '서울 성동구 광나루로6길 15',
+                addr: ['서울 성동구 광나루로6길 15', '15, Gwangnaru-ro 6-gil, Seongdong-gu, Seoul'],
                 title: { ko: '야외 지정 주차장', en: 'Reserved outdoor parking' },
                 meta: { ko: '지정 1 · 2 · 3 — 스튜디오에서 약 220m, 도보 3분', en: 'Bays 1, 2, 3 — about 220m, a 3-minute walk from the studio' },
                 alt: { ko: '흰 건물 벽 앞, 바닥에 지정 1 · 2 · 3이 쓰인 주차 칸과 고깔', en: 'Parking bays marked 1, 2, 3 on the ground in front of a white building wall, with traffic cones' },

@@ -1026,13 +1026,14 @@ input:focus-visible {
     grid-area: head;
 }
 
-/* 칸 · 거리 줄과 주소 줄 — 다른 항목 본문 줄처럼 보통 굵기, 줄 사이 8. 주소 바로 뒤에 복사 */
-.lot-head p + p {
+/* 주소는 '주소' 항목과 같은 짜임(.gd-addr 크게 · .gd-addr2 작은 회색, 줄 사이 8).
+   칸 · 거리 줄은 주소 덩이와 한 단계 띄운 보통 본문 줄 */
+.lot-head .gd-addr2 {
     margin-top: var(--sp-xs);
 }
 
-.lot-addr span {
-    margin-right: 2px;
+.lot-meta {
+    margin-top: var(--sp-s);
 }
 
 .lot-body {

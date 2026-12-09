@@ -1045,11 +1045,14 @@ function renderInfo() {
         return stats(st.map(m => [m[1], esc(m[2])])) + prose(rest) + fineBlock(arr.filter(isFine));
     };
 
-    // 주소 — 지금 언어의 주소를 크게, 다른 언어는 그 아래 작게. 둘 다 복사할 수 있다
-    const [addrKo, addrEn] = info.address;
-    const [a1, a2] = L === 'en' ? [addrEn, addrKo] : [addrKo, addrEn];
-    const address = `<p class="gd-addr"><span>${addrHtml(a1)}</span>${copyBtn(a1)}</p>`
-        + `<p class="gd-addr2"><span>${addrHtml(a2)}</span>${copyBtn(a2)}</p>`;
+    // 주소 — 지금 언어의 주소를 크게, 다른 언어는 그 아래 작게. 둘 다 복사할 수 있다.
+    // 지점 주소와 야외 지정 주차장 주소가 같은 짜임이다 ([한국어, 영어])
+    const addrPair = ([ko, en]) => {
+        const [a1, a2] = L === 'en' ? [en, ko] : [ko, en];
+        return `<p class="gd-addr"><span>${addrHtml(a1)}</span>${copyBtn(a1)}</p>`
+            + `<p class="gd-addr2"><span>${addrHtml(a2)}</span>${copyBtn(a2)}</p>`;
+    };
+    const address = addrPair(info.address);
 
     // 유료 주차장 — 넓은 화면은 표(이름 · 거리 · 주소 · 운영/요금), 휴대폰은 주차장마다 한 덩이 (CSS)
     const hasNote = info.paid.some(p => p.note);
@@ -1071,7 +1074,7 @@ function renderInfo() {
 
     const g1 = item('address', address) + item('access', lines(info.access[L]))
         + item('parking', lines(info.parking[L], PARK_STAT))
-        + (info.lot ? item('lot', renderLot(info.lot), esc(info.lot.title[L])) : '')
+        + (info.lot ? item('lot', renderLot(info.lot, addrPair(info.lot.addr)), esc(info.lot.title[L])) : '')
         + item('paid', paid);
     const g2 = item('generator', lines(info.generator[L]))
         + (power ? item('power', power) : '');
@@ -1093,19 +1096,17 @@ function renderInfo() {
 // 야외 지정 주차장 (LAYER 41) — 사진 + 걸어가는 길. 주소로는 칸을 못 찾아서 손님에게 이 블록을 보낸다.
 // /layer41/parking 으로 열면 이 항목(data-k="lot")까지 바로 내려간다 (맨 아래 주소 처리).
 // 안내 항목 하나(제목 = lot.title, '주차 가능 대수'와 '유료 주차장' 사이)의 본문을 만든다.
-// 순서: 칸 · 거리 → 주소(복사) → 사진 → 약도 → 길 안내. 넓은 화면은 사진과 약도를 나란히, 휴대폰은 차례로 쌓는다 (CSS).
-// 사진을 누르면 원본 크기로 연다
-function renderLot(lot) {
+// 순서: 주소(지점 주소와 같은 짜임 — address, renderInfo 의 addrPair) → 칸 · 거리 → 사진 → 약도 → 길 안내.
+// 넓은 화면은 사진과 약도를 나란히, 휴대폰은 차례로 쌓는다 (CSS). 사진을 누르면 원본 크기로 연다
+function renderLot(lot, address) {
     const L = state.lang;
     const map = lot.map
         ? `<a class="lot-map" href="${esc(lot.map)}" target="_blank" rel="noopener">${t('lot_map')} ↗</a>` : '';
-    const addr = lot.addr
-        ? `<p class="lot-addr"><span>${esc(lot.addr)}</span><button class="copy" data-copy="${esc(lot.addr)}">${t('copy')}</button></p>` : '';
     // 사진과 약도를 나란히 둘 때 두 칸 폭을 각 그림의 가로:세로 비율대로 나눠, 화면 폭이 바뀌어도 높이가 같게 한다
     const sk = lot.sketch;
     const cols = sk ? ` style="--lot-cols: minmax(0, ${(100 * lot.w / lot.h).toFixed(2)}fr) minmax(0, ${(100 * sk.box[2] / sk.box[3]).toFixed(2)}fr)"` : '';
     return `<div class="gd-lot${sk ? ' has-sketch' : ''}"${cols}>`
-        + `<div class="lot-head"><p>${esc(lot.meta[L])}</p>${addr}</div>`
+        + `<div class="lot-head">${address}<p class="lot-meta">${esc(lot.meta[L])}</p></div>`
         + `<a class="lot-photo" href="${lot.photo}" target="_blank" rel="noopener" aria-label="${esc(t('lot_zoom'))}">`
         + `<img src="${lot.photo}" width="${lot.w}" height="${lot.h}" alt="${esc(lot.alt[L])}"></a>`
         + (lot.sketch ? renderSketch(lot.sketch) : '')
