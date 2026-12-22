@@ -17,6 +17,7 @@ const I18N = {
         // 오른쪽 지점 카드 (넓은 화면 안내)
         spot_meta: '지점 안내', spot_copy: '주소 복사', spot_parking: '주차 가능', spot_paid: '가까운 유료 주차장',
         spot_stat: (k, v) => `${k} ${v}`, spot_calc: '이 지점 견적 내기',
+        go_book: '예약하기', go_visit: '답사신청',
         info_h: { address: '주소', access: '찾아오시는 길', parking: '주차 가능 대수', paid: '유료 주차장', generator: '발전차', power: '전력' },
         info_pw: { total: '총 전력', usable: '가용 전력', approx: v => `약 ${v}`, spare: '예비' },
         info_pk_cols: ['주차장', '거리', '주소', '운영 · 요금'],
@@ -90,6 +91,7 @@ const I18N = {
         info_g1: 'Directions & parking', info_g2: 'Power & generator truck',
         spot_meta: 'Studio guide', spot_copy: 'Copy address', spot_parking: 'Parking', spot_paid: 'Nearest car park',
         spot_stat: (k, v) => `${k}: ${v}`, spot_calc: 'Get a quote for this studio',
+        go_book: 'Reserve', go_visit: 'Site visit',
         info_h: { address: 'Address', access: 'Getting here', parking: 'Parking', paid: 'Paid parking nearby', generator: 'Generator truck', power: 'Power' },
         info_pw: { total: 'Total power', usable: 'Usable power', approx: v => `~${v}`, spare: 'Spare' },
         info_pk_cols: ['Car park', 'Distance', 'Address', 'Hours · rate'],
@@ -242,6 +244,7 @@ const els = {
     rcMeta: document.getElementById('rc-meta'),
     rcCopy: document.getElementById('rc-copy'),
     docOpen: document.getElementById('doc-open'),
+    rcGo: document.getElementById('rc-go'),
     doc: document.getElementById('doc'),
     docPage: document.getElementById('doc-page'),
     docFit: document.getElementById('doc-fit'),
@@ -505,6 +508,8 @@ function paint() {
     els.vTime.textContent = small ? t('hours')(state.hours) : t(state.time === 'day' ? 'day9' : 'half4');
     els.vPersonnel.textContent = t('people')(state.personnel);
     els.vExtra.textContent = t('hours')(state.extraHours);
+
+    els.rcGo.innerHTML = goLinks();
 
     // 견적서 머리: 상호 · 견적일. 캡처해 보냈을 때 언제 낸 견적인지 남는다
     const today = quoteDate();
@@ -1215,6 +1220,7 @@ function renderSpot(info, addrHtml) {
         + '<div class="rc-rule"></div>'
         + rows.map(([k, v]) => li(k, v)).join('')
         + btn
+        + `<div class="rc-go">${goLinks()}</div>`
         + `<p class="spot-links">${info.pdf ? fee : ''}${calc}</p>`
         + `<p class="rc-foot">${t('n_contact')}</p>`;
 }
@@ -1227,6 +1233,15 @@ const STUDIO_SLUGS = {
     HANNAM: 'hannam', LAYER7: 'layer7', LAYER20: 'layer20', LAYER11: 'layer11',
     LAYER27: 'layer27', LAYER26: 'layer26', LAYER41: 'layer41', HONGDAE: 'hongdae',
 };
+// 예약서(plusjun.com)와 답사 신청 폼 — 둘 다 ?studio= 로 지금 지점을 골라 둔 채 열린다.
+// 견적을 보던 화면이 남도록 새 창으로 연다
+function goLinks() {
+    const slug = STUDIO_SLUGS[state.studio];
+    const key = slug === 'hannam' ? 'layer-hannam' : slug.replace(/^layer/, 'layer-');
+    const link = (href, name) => `<a href="${href}studio=${key}" target="_blank" rel="noopener">${t(name)}</a>`;
+    return link('https://plusjun.com/board/reservation/write.html?board_no=4&amp;', 'go_book')
+        + link('https://layer-tour-form.vercel.app/?', 'go_visit');
+}
 const studioFromSlug = slug => Object.keys(STUDIO_SLUGS).find(k => STUDIO_SLUGS[k] === slug) || null;
 
 function syncUrl() {

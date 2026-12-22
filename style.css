@@ -120,6 +120,7 @@ input:focus-visible {
 
 /* 검정 버튼 — 링이 글자색(흰색)을 따라가 흰 종이·종이색 위에서 보이지 않았다 */
 .rc-doc:focus-visible,
+.rc-go a:focus-visible,
 .doc-bar .doc-go:focus-visible {
     outline-color: var(--black);
 }
@@ -2176,6 +2177,30 @@ body.doc-open .chat {
 .rc-doc:hover {
     background: var(--white);
     color: var(--black);
+}
+
+/* 예약하기 · 답사신청 — 검정 버튼 아래 나란히, 같은 크기의 빈 버튼 */
+.rc-go {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-s);
+    margin-top: var(--sp-s);
+}
+
+.rc-go a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    border: 1px solid var(--black);
+    font-size: var(--fs-tab);
+    font-weight: var(--w);
+    transition: background .2s var(--ease), color .2s var(--ease);
+}
+
+.rc-go a:hover {
+    background: var(--black);
+    color: var(--white);
 }
 
 body.doc-open {
