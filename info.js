@@ -41,15 +41,15 @@ const LAYER_INFO = (() => {
     };
     const perHour = won => ({ ko: `1시간 당 ${won.toLocaleString()}원`, en: `₩${won.toLocaleString()} per hour` });
 
-    // 성수동 26 · 27 은 같은 건물이라 주차 안내가 같다
+    // 성수동 26 · 27 은 같은 건물이라 오시는 길 · 유료 주차장이 같다. 점포 전용 주차 칸 번호는 지점마다 따로 적는다
+    const shopBays = bays => ({
+        ko: ['대관 시 : 2대', OVER.ko, `**주차는 지점 앞 점포 전용 구역에 2대까지 가능합니다. (점포 ${bays})`],
+        en: ['Per rental: 2 cars', OVER.en, `**Up to 2 cars can park in the shop-only bays in front of the studio (bays ${bays}).`],
+    });
     const SEONGSU_26_27 = {
         access: {
             ko: ['지하철 2호선 성수역 2번 출구 도보 10분', CAR.ko],
             en: ['10 min walk from Seongsu Station (Line 2), Exit 2', CAR.en],
-        },
-        parking: {
-            ko: ['대관 시 : 2대', OVER.ko, '**주차는 지점 앞 점포 전용 구역에 2대까지 가능합니다. (점포 18-25-27 / 18-25-06)'],
-            en: ['Per rental: 2 cars', OVER.en, '**Up to 2 cars can park in the shop-only bays in front of the studio (bays 18-25-27 / 18-25-06).'],
         },
         paid: [
             { name: 'KT 성수분국 노상공영주차장', dist: '175m', addr: '서울 성동구 성수동2가 280-50', note: HOURS.kt },
@@ -153,6 +153,7 @@ const LAYER_INFO = (() => {
             pdf: 'https://drive.google.com/file/d/1tkS2_iwYvhKP14xaNtRf4B5LOum5qR7c/view',
             address: ['서울 성동구 성수동2가 279-2 (아차산로11가길 26)', '26, Achasan-ro 11ga-gil, Seongdong-gu, Seoul'],
             ...SEONGSU_26_27,
+            parking: shopBays('18-25-27 / 18-25-06'),
             generator: GEN,
             power: { total: 120, usable: 90, approx: true, lines: ['Part A + Office - 90kW'] },
         },
@@ -160,6 +161,7 @@ const LAYER_INFO = (() => {
             pdf: 'https://drive.google.com/file/d/1OzreFNAE5ywX3u449UwXix-PV41J6D_O/view',
             address: ['서울 성동구 성수동2가 279-2 (아차산로11가길 26)', '26, Achasan-ro 11ga-gil, Seongdong-gu, Seoul'],
             ...SEONGSU_26_27,
+            parking: shopBays('18-25-08 / 18-25-09'), // 최화성 확인 (2026-12-22)
             generator: GEN,
             power: { total: 100, usable: null, approx: false, lines: ['Part AB - 60kW', 'Spare - 40kW'] },
         },
