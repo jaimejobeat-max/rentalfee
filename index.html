@@ -38,105 +38,112 @@
         </div>
     </header>
 
-    <main class="workbench">
-        <!-- ── 조작 패널 ────────────────────────────── -->
-        <section class="controls">
-            <div class="row">
-                <div class="row-h"><span class="row-n">01</span><span data-i18n="row_studio">지점</span><em id="v-studio">한남</em></div>
-                <div class="opts" id="opts-studio">
-                    <button data-set="studio" data-v="HANNAM" class="on">한남</button>
-                    <button data-set="studio" data-v="LAYER7">레이어 7</button>
-                    <button data-set="studio" data-v="LAYER20">레이어 20</button>
-                    <button data-set="studio" data-v="LAYER11">레이어 11</button>
-                    <button data-set="studio" data-v="LAYER27">레이어 27</button>
-                    <button data-set="studio" data-v="LAYER26">레이어 26</button>
-                    <button data-set="studio" data-v="LAYER41">레이어 41</button>
-                    <button data-set="studio" data-v="HONGDAE">홍대</button>
-                </div>
-                <!-- 지점을 고른 직후가 주차·위치가 궁금해지는 때 — 그 지점의 안내 화면으로 바로 간다 (app.js paint가 채운다) -->
-                <a class="row-link" id="info-link" href="/hannam/info" data-goto="info">한남 주차 · 오시는 길 →</a>
-            </div>
+    <!-- 지점 — 견적 · 요금표 · 안내가 함께 쓰는 하나뿐인 지점 선택. 화면을 옮겨도 제자리에 있다 -->
+    <nav class="studios" aria-label="지점">
+        <div class="cells" id="opts-studio">
+            <button class="cell on" data-set="studio" data-v="HANNAM">한남</button>
+            <button class="cell" data-set="studio" data-v="LAYER7">레이어 7</button>
+            <button class="cell" data-set="studio" data-v="LAYER20">레이어 20</button>
+            <button class="cell" data-set="studio" data-v="LAYER11">레이어 11</button>
+            <button class="cell" data-set="studio" data-v="LAYER27">레이어 27</button>
+            <button class="cell" data-set="studio" data-v="LAYER26">레이어 26</button>
+            <button class="cell" data-set="studio" data-v="LAYER41">레이어 41</button>
+            <button class="cell" data-set="studio" data-v="HONGDAE">홍대</button>
+        </div>
+    </nav>
 
-            <div class="row">
-                <div class="row-h"><span class="row-n">02</span><span data-i18n="row_part">파트</span><em id="v-part">1F</em></div>
-                <div class="opts" id="opts-part"></div>
+    <main class="workbench">
+        <!-- ── 조작 패널 ──────────────────────────────
+             모든 선택지는 같은 칸(.cell)이다: 이름 아래에 그걸 골랐을 때의 기본 요금. 검정 칸이 지금 고른 것 -->
+        <section class="controls">
+            <div class="row" id="row-part">
+                <div class="row-h">
+                    <h2 data-i18n="row_part">파트</h2>
+                    <span class="row-sub" id="sub-part">기본 요금 · VAT 별도</span>
+                    <!-- 지점을 고른 직후가 주차·위치가 궁금해지는 때 — 그 지점의 안내 화면으로 바로 간다 (app.js paint가 채운다) -->
+                    <a class="row-link" id="info-link" href="/hannam/info" data-goto="info">한남 주차 · 오시는 길 →</a>
+                </div>
+                <!-- 도면 — 고른 파트에 불이 켜진다 (plan.js, app.js syncPlan) -->
+                <div class="plan" id="plan-calc"></div>
+                <div id="opts-part"></div>
                 <p class="note" data-i18n="note_part">가구 촬영 혹은 차량 내부 진입 시 별도 금액 협의</p>
             </div>
 
-            <div class="row" id="row-type">
-                <div class="row-h"><span class="row-n">03</span><span data-i18n="row_type">종류</span><em id="v-type">사진</em></div>
-                <div class="opts">
-                    <button data-set="type" data-v="photo" class="on" data-i18n="type_photo">사진</button>
-                    <button data-set="type" data-v="video" data-i18n="type_video">영상</button>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="row-h"><span class="row-n">04</span><span data-i18n="row_personnel">인원</span><em id="v-personnel">10명</em></div>
-                <div class="slider">
-                    <div class="track">
-                        <input type="range" data-rng="personnel" id="rng-personnel" min="0" max="1000" value="185" step="1"
-                            aria-label="촬영 인원" aria-valuemin="1" aria-valuemax="80" aria-valuenow="10" aria-valuetext="10명">
-                        <!-- 위치 0–1000 ↔ 인원 1–80명: 앞 80%가 1–40명 (app.js personnelFrac). value 185 = 10명 -->
-                        <!-- 요금이 바뀌는 인원 구간의 끝. app.js renderTicks가 지점별로 채운다 -->
-                        <div class="ticks" id="ticks-personnel" aria-hidden="true"></div>
+            <div class="row" id="row-people">
+                <div class="row-h">
+                    <h2 id="lb-people" data-i18n="row_personnel">인원</h2>
+                    <span class="row-sub" id="sub-people"></span>
+                    <div class="step" role="group" aria-labelledby="lb-people">
+                        <button data-step="personnel" data-d="-1" aria-label="−1">−</button>
+                        <!-- 숫자를 눌러 바로 적을 수 있다 -->
+                        <label class="step-v"><input id="in-personnel" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="10" autocomplete="off" aria-labelledby="lb-people"><span id="u-personnel">명</span></label>
+                        <button data-step="personnel" data-d="1" aria-label="+1">+</button>
                     </div>
-                    <div class="scale" id="scale-personnel"><span>1명</span><span>80명</span></div>
+                </div>
+                <!-- 요금이 바뀌는 인원 구간 — 요금표의 한 줄을 그대로 가져온 것 (app.js renderBands) -->
+                <div class="cells cells-band" id="opts-band"></div>
+                <!-- 이 인원이 지금 파트에 안 될 때만: 되는 파트로 바로 바꾸는 버튼 -->
+                <div class="fix" id="fit-fix" hidden></div>
+            </div>
+
+            <div class="row row-half" id="row-type">
+                <div class="row-h"><h2 data-i18n="row_type">종류</h2></div>
+                <div class="cells" style="--n:2">
+                    <button class="cell" data-set="type" data-v="photo"><span class="c-n" data-i18n="type_photo">사진</span><span class="c-p"></span></button>
+                    <button class="cell" data-set="type" data-v="video"><span class="c-n" data-i18n="type_video">영상</span><span class="c-p"></span></button>
                 </div>
             </div>
 
-            <div class="row" id="row-time">
-                <div class="row-h"><span class="row-n">05</span><span data-i18n="row_time">시간</span><em id="v-time">Day 9시간</em></div>
-                <div class="opts" id="time-dayhalf">
-                    <button data-set="time" data-v="day" class="on" data-i18n="day9">Day 9시간</button>
-                    <button data-set="time" data-v="half" data-i18n="half4">Half 4시간</button>
+            <div class="row row-half" id="row-time">
+                <div class="row-h">
+                    <h2 id="lb-time" data-i18n="row_time">시간</h2>
+                    <span class="row-sub" id="sub-hourly" hidden></span>
+                    <div class="step" id="time-hourly" role="group" aria-labelledby="lb-time" hidden>
+                        <button data-step="hours" data-d="-1" aria-label="−1">−</button>
+                        <output class="step-v" id="v-hours">2시간</output>
+                        <button data-step="hours" data-d="1" aria-label="+1">+</button>
+                    </div>
                 </div>
-                <div class="slider" id="time-hourly" hidden>
-                    <input type="range" data-rng="hours" id="rng-hours" min="2" max="12" value="2" step="1"
-                        aria-label="이용 시간">
-                    <div class="scale" id="scale-hours"><span>2시간</span><span>12시간</span></div>
+                <div class="cells" id="time-dayhalf" style="--n:2">
+                    <button class="cell" data-set="time" data-v="day"><span class="c-n" data-i18n="day9">Day 9시간</span><span class="c-p"></span></button>
+                    <button class="cell" data-set="time" data-v="half"><span class="c-n" data-i18n="half4">Half 4시간</span><span class="c-p"></span></button>
                 </div>
-            </div>
-
-            <div class="row" id="row-extra">
-                <div class="row-h"><span class="row-n">06</span><span data-i18n="row_extra">연장</span><em id="v-extra">0시간</em></div>
-                <div class="slider">
-                    <input type="range" data-rng="extraHours" id="rng-extra" min="0" max="6" value="0" step="1"
-                        aria-label="연장 시간">
-                    <div class="scale" id="scale-extra"><span>0시간</span><span>6시간</span></div>
-                </div>
-                <p class="note" data-i18n="note_extra">연장료 = 풀데이 기본요금의 10% / 시간</p>
             </div>
 
             <div class="row" id="row-options" hidden>
-                <div class="row-h"><span class="row-n">07</span><span data-i18n="row_options">옵션</span><em class="tag" data-i18n="tag_hongdae">홍대 전용</em></div>
-                <div class="opts opts-check">
-                    <button data-opt="GREENHOUSE"><span data-i18n="opt_greenhouse">그린하우스</span> <b id="p-greenhouse">+4만원/시간</b></button>
+                <div class="row-h"><h2 data-i18n="row_options">옵션</h2></div>
+                <div class="cells" style="--n:2">
+                    <button class="cell" data-opt="GREENHOUSE"><span class="c-n" data-i18n="opt_greenhouse">그린하우스</span><span class="c-p" id="p-greenhouse"></span></button>
                     <!-- 백가든은 전관(16인 이상)에서만 추가 옵션. 시간제 A 는 백가든이 포함된 요금이다 -->
-                    <button data-opt="BACKGARDEN" hidden><span data-i18n="opt_backgarden">백가든</span> <b id="p-backgarden"></b></button>
+                    <button class="cell" data-opt="BACKGARDEN" hidden><span class="c-n" data-i18n="opt_backgarden">백가든</span><span class="c-p" id="p-backgarden"></span></button>
+                </div>
+            </div>
+
+            <div class="row row-line" id="row-extra">
+                <div class="row-h">
+                    <h2 id="lb-extra" data-i18n="row_extra">연장</h2>
+                    <span class="row-sub" id="sub-extra"></span>
+                    <div class="step" role="group" aria-labelledby="lb-extra">
+                        <button data-step="extraHours" data-d="-1" aria-label="−1">−</button>
+                        <output class="step-v" id="v-extra">0시간</output>
+                        <button data-step="extraHours" data-d="1" aria-label="+1">+</button>
+                    </div>
                 </div>
             </div>
         </section>
 
         <!-- ── 요금표 ───────────────────────────────── -->
-        <!-- 엔진 데이터로 표를 그리고, 현재 선택된 칸을 강조한다.
-             칸을 누르면 그 조건이 계산기에 그대로 반영된다.
-             아래에는 도면이 들어간 원본 요금표 이미지를 붙인다. -->
+        <!-- 제목 · 도면 · 표. 표는 엔진 데이터로 그리고 현재 선택된 칸을 강조한다.
+             칸을 누르면 그 조건이 계산기에 그대로 반영된다. -->
         <section class="sheet" id="sheet-view" hidden>
-            <div class="row">
-                <div class="row-h"><span class="row-n">01</span><span data-i18n="row_studio">지점</span><em id="v-studio-sheet">한남</em></div>
-                <div class="opts" id="opts-studio-sheet"></div>
-            </div>
+            <div id="sheet-head"></div>
+            <div class="plan" id="plan-sheet"></div>
             <div class="sh" id="sheet-body"></div>
         </section>
 
         <!-- ── 안내 ─────────────────────────────────── -->
         <!-- 지점별 주소 · 오시는 길 · 주차 · 발전차 · 전력. 내용은 info.js -->
         <section class="sheet info" id="info-view" hidden>
-            <div class="row">
-                <div class="row-h"><span class="row-n">01</span><span data-i18n="row_studio">지점</span><em id="v-studio-info">한남</em></div>
-                <div class="opts" id="opts-studio-info"></div>
-            </div>
             <div id="info-body"></div>
         </section>
 
@@ -159,8 +166,8 @@
                         <button class="copy" id="rc-copy" data-i18n="rc_copy">견적 복사</button>
                     </div>
                     <div class="rc-meta" id="rc-meta">LAYER STUDIOS</div>
-                    <div id="rc-spec"></div>
-                    <div class="rc-rule"></div>
+                    <!-- 무엇을 빌리는지 두 줄: 지점 · 파트 크게, 나머지 조건은 한 줄로 -->
+                    <div class="rc-what" id="rc-spec"></div>
                     <div id="rc-charges"></div>
                     <div id="rc-total"></div>
                     <div id="rc-stamp"></div>
@@ -168,7 +175,7 @@
                     <button class="rc-doc" id="doc-open" data-i18n="doc_open">가견적서 만들기</button>
                     <!-- 지금 지점의 예약서 · 답사 신청 (app.js goLinks) -->
                     <div class="rc-go" id="rc-go"></div>
-                    <p class="rc-foot" data-i18n-html="rc_foot">모든 금액은 부가세(VAT 10%) 별도입니다.<br>본 견적은 참고용이며 실제 요금과 다를 수 있습니다.<br>정확한 금액은 지점에 문의하세요.</p>
+                    <p class="rc-foot" data-i18n-html="rc_foot">참고용 견적이며 실제 요금과 다를 수 있습니다. 정확한 금액은 지점에 문의하세요.</p>
                 </div>
             </div>
         </aside>
@@ -222,6 +229,7 @@
 
     <script src="engine.js"></script>
     <script src="info.js"></script>
+    <script src="plan.js"></script>
     <script src="app.js"></script>
 </body>
 
