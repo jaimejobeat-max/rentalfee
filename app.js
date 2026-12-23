@@ -80,7 +80,7 @@ const I18N = {
         n_contact: '일정 및 세부 문의는 <b>contact@plusjun.com</b> 메일로 부탁드립니다.',
         n_h_min: '*시간제는 기본 2시간부터 이용 가능합니다',
         n_h_single: '*단독 룸(A·B·D)은 최대 7명', n_h_combo: '*8명 이상은 복합 파트(A+B / B+D / A+B+D)',
-        n_h_bg: '*A 파트는 백가든 이용이 포함된 요금입니다', n_h_opt: '*그린하우스 옵션 +4만원/시간', n_h_over: '*추가 시간 당 Day 요금의 10%',
+        n_h_bg: '*시간제는 A가 들어간 파트(A, A+B, A+B+D) 모두 백가든 이용이 포함된 요금입니다', n_h_opt: '*그린하우스 옵션 +4만원/시간', n_h_over: '*추가 시간 당 Day 요금의 10%',
         n_h_opt2: '*그린하우스·백가든 옵션 각 +30만원(16~30명) / +50만원(31명 이상) · 시간 무관 정액',
         // 요금표 인원 구간 머리. '명'은 왼쪽 위 칸(band_unit)에 한 번만 — 칸마다 붙이면 휴대폰(360–375px)에서 표가 넘친다
         band: ([lo, hi], i, n) => (i === 0 && lo === 1) ? `~${hi}` : (i === n - 1 && hi >= PERSONNEL_MAX) ? `${lo}~` : lo === hi ? `${lo}` : `${lo}~${hi}`,
@@ -155,7 +155,7 @@ const I18N = {
         n_contact: 'For scheduling and details, email <b>contact@plusjun.com</b>.',
         n_h_min: '*Hourly bookings start at 2 hours',
         n_h_single: '*Single rooms (A·B·D): up to 7 people', n_h_combo: '*8 or more: combined parts (A+B / B+D / A+B+D)',
-        n_h_bg: '*Part A includes use of the back garden', n_h_opt: '*Greenhouse option: +₩40,000 per hour', n_h_over: '*Overtime: 10% of the Day rate per hour',
+        n_h_bg: '*Hourly rates for every part with A (A, A+B, A+B+D) include use of the back garden', n_h_opt: '*Greenhouse option: +₩40,000 per hour', n_h_over: '*Overtime: 10% of the Day rate per hour',
         n_h_opt2: '*Greenhouse / Back garden option: +₩300,000 (16–30) / +₩500,000 (31 or more) each, flat regardless of hours',
         band: ([lo, hi], i, n) => (i === 0 && lo === 1) ? `≤${hi}` : (i === n - 1 && hi >= PERSONNEL_MAX) ? `${lo}+` : lo === hi ? `${lo}` : `${lo}–${hi}`,
         band_unit: 'People',
@@ -523,7 +523,7 @@ function syncMode() {
     els.rowOptions.hidden = !hd;
 
     if (hd) {
-        // 시간제: 그린하우스만 +4만원/h (백가든은 A 요금에 포함). 전관: 둘 다 정액 30 / 50만원
+        // 시간제: 그린하우스만 +4만원/h (백가든은 A가 든 파트 요금에 포함). 전관: 둘 다 정액 30 / 50만원
         const fee = small ? `+${won(4)}${t('per_h')}` : `+${won(state.personnel <= 30 ? 30 : 50)}`;
         els.priceGreenhouse.textContent = fee;
         els.priceBackgarden.textContent = fee;
@@ -547,6 +547,11 @@ function syncMode() {
 // 계산기와 요금표에 하나씩. 고른 파트의 자리가 검정으로 켜지고, 벽은 밝은 선으로 남는다 (plan.js)
 const zoneName = z => t('zone')[z] || z;
 
+// 지금 불을 켤 자리. 홍대 시간제에서 A가 든 파트(A · A+B · A+B+D)는 백가든이 요금에 포함이라 함께 켠다.
+// 전관(16인 이상)의 백가든은 옵션이라 골랐을 때만 켜진다
+const litZones = () => planLit(state.studio, state.part,
+    isHongdaeSmall() && state.part.includes('A') ? [...state.options, 'BACKGARDEN'] : state.options);
+
 function syncPlan(box) {
     const plan = PLANS[state.studio];
     const key = `${state.studio} ${state.lang}`;
@@ -566,7 +571,7 @@ function syncPlan(box) {
         planFit.observe(box);
         layoutPlan(box);
     }
-    const lit = planLit(state.studio, state.part, state.options);
+    const lit = litZones();
     const floors = box.querySelector('.plan-floors');
     floors.setAttribute('role', 'img');
     floors.setAttribute('aria-label', t('plan_alt')(studioName(state.studio), partName(state.part)));
@@ -827,7 +832,7 @@ function drawDocPlan() {
     const box = els.docPage.querySelector('.dc-plan');
     const { panels } = PLANS[state.studio];
     const { widths, per } = planBest(state.studio, ...DOC_PLAN, 16);
-    const lit = planLit(state.studio, state.part, state.options);
+    const lit = litZones();
     for (let i = 0; i < panels.length; i += per) {
         const row = document.createElement('div');
         panels.slice(i, i + per).forEach(([id], k) => {
