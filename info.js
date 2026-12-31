@@ -141,7 +141,6 @@ const LAYER_INFO = (() => {
                 en: ['Layer 11 has no on-site parking. Please use a car park nearby.'],
             },
             paid: [
-                { name: '신수 노외 공영주차장', dist: '70m', addr: '서울 마포구 신수동 88-1' },
                 { name: '구프라자 주차장', dist: '250m', addr: '서울 마포구 신수동 63-14' },
                 { name: '거구장 민영 주차장', dist: '240m', addr: '서울 마포구 신수동 63-8' },
                 { name: '서강 민영 주차장', dist: '357m', addr: '서울 마포구 노고산동 117-2' },
