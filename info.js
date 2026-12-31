@@ -40,6 +40,11 @@ const LAYER_INFO = (() => {
         all: { ko: '24시간 운영', en: 'Open 24 hours' },
     };
     const perHour = won => ({ ko: `1시간 당 ${won.toLocaleString()}원`, en: `₩${won.toLocaleString()} per hour` });
+    // 24시간 주차장의 요금: 첫 30분, 그 뒤 min 분마다
+    const allDay = (first, min, won) => ({
+        ko: `24시간 운영 / 첫 30분 ${first.toLocaleString()}원, 이후 ${min}분당 ${won.toLocaleString()}원`,
+        en: `Open 24 hours / ₩${first.toLocaleString()} for the first 30 min, then ₩${won.toLocaleString()} per ${min} min`,
+    });
 
     // 성수동 26 · 27 은 같은 건물이라 오시는 길 · 유료 주차장이 같다. 점포 전용 주차 칸 번호는 지점마다 따로 적는다
     const shopBays = bays => ({
@@ -137,13 +142,14 @@ const LAYER_INFO = (() => {
                 en: ['2 min walk from Sogang Univ. Station, 5 min from Daeheung Station / 10 min from Sinchon or Gwangheungchang Station', CAR.en],
             },
             parking: {
-                ko: ['Layer 11 지점은 지점 주차 공간이 마련되어 있지 않아 주변 주차장 이용을 부탁드립니다.'],
-                en: ['Layer 11 has no on-site parking. Please use a car park nearby.'],
+                ko: ['레이어 11은 주차 공간이 없어 근처 유료 주차장을 이용해 주셔야 합니다.'],
+                en: ['Layer 11 has no on-site parking. Please use a paid car park nearby.'],
             },
+            // 2026-12-31 카카오맵으로 다시 확인. 거리는 걷는 거리. 구프라자 · 거구장은 같은 건물(지금 이름 케이터틀)이라 하나로 합침
             paid: [
-                { name: '구프라자 주차장', dist: '250m', addr: '서울 마포구 신수동 63-14' },
-                { name: '거구장 민영 주차장', dist: '240m', addr: '서울 마포구 신수동 63-8' },
-                { name: '서강 민영 주차장', dist: '357m', addr: '서울 마포구 노고산동 117-2' },
+                { name: '서강대학교 정문 주차장', dist: '337m', addr: '서울 마포구 백범로 35', note: allDay(2000, 10, 500) },
+                { name: '케이터틀(구프라자) 주차장', dist: '352m', addr: '서울 마포구 신수동 63-14', note: { ko: '이용 시간 · 요금 문의 02-715-3610', en: 'Hours and rates: 02-715-3610' } },
+                { name: '서강 민영 주차장', dist: '496m', addr: '서울 마포구 노고산동 117-2', note: allDay(2000, 15, 1000) },
             ],
             generator: GEN,
             power: { total: 149, usable: 65, approx: true, lines: ['Part AB - 55kW', 'Cafe - 10kW'] },
